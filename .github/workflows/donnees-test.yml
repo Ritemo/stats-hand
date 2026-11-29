@@ -1,0 +1,14 @@
+name: Données de test (temporaire)
+on: { workflow_dispatch: {} }
+jobs:
+  x:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: Ritemo/stats-n3f, path: n3f }
+      - run: |
+          for d in g:config.js f:n3f/config.js; do k=${d%%:*}; c=${d#*:}; mkdir -p out/$k
+            node -e 'global.self={};require("./'$c'");const A=self.APP;for(const g of Object.values(A.gid))console.log(A.sheet+"&gid="+g+"&single=true "+g)' | while read u g; do curl -sL "$u" -o out/$k/$g.csv; echo "$k $g $(wc -l < out/$k/$g.csv)"; done; done
+      - uses: actions/upload-artifact@v4
+        with: { name: csv, path: out, retention-days: 1 }
