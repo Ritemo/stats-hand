@@ -230,6 +230,13 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .cup-c{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--muted);font-size:13.5px;margin:2px 0 14px}.cup-c svg{width:16px;height:16px;flex:none}
 .mini-row small.tr{font-weight:500;color:var(--muted)}
 .cup-mt{text-align:center;color:var(--muted);font-size:13.5px;margin:-6px 0 14px}
+.ss{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-10px 0 10px}.ss button{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 4px;min-height:58px;text-align:center;color:inherit;font:inherit;transition:transform 160ms var(--ease-out)}
+.ss b{display:block;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.ss small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-une{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 22px;color:inherit;font:inherit;transition:transform 160ms var(--ease-out)}
+.art-h{margin:16px 0 2px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.ss-une span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.ss-une b{font-size:15.5px}
+.ss button:active,.ss-une:active{transform:scale(.97)}
+h2.h3{font-size:16px}
 .fdm-l{display:block;text-align:center;margin:-10px 0 22px;padding:11px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;background:var(--surface)}
 .swipe-h{text-align:center;color:var(--muted);font-size:13px;margin:-6px 0 14px}
 .deb-more[hidden]{display:none}
@@ -275,7 +282,7 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .dsc-sep{border-top:1px solid var(--line);margin:4px 0}.dsc-ax{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 44px;gap:10px;font-size:11.5px;color:var(--muted)}
 
 .fold{margin:14px 0 4px;border-top:1px solid var(--line)}.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px 2px 6px}
-.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0;flex:1}.fold>summary .fs{font-size:14px;color:var(--muted);white-space:nowrap}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0;flex:0 1 auto;white-space:nowrap}.fold>summary .fs{flex:1 1 0;min-width:0;text-align:right;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 6px 4px}
 .fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .sv p{margin:0 0 8px;font-size:15.5px;line-height:1.45}.sv-n{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 14px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
@@ -698,7 +705,7 @@ function pHome(){
   return `<header class="top slim">${IC.court}<div class="bar-top">
       <div class="brand">${logoHTML(MY_TEAM,40)}<span><b>${APP.marque[0]} <em>${APP.marque[1]}</em></b><small>${APP.marque[2]}</small></span></div>${refreshBtn}</div></header>
   <main>
-    ${nc}${(()=>{ try{ return pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
+    ${nc}${(()=>{ try{ return saisonCard(); }catch(e){ return ""; } })()}${(()=>{ try{ return pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
     ${!nc&&!ld?`<div class="empty">Ajoute l'onglet Calendrier au fichier pour voir le prochain match et les derniers résultats.</div>`:""}
     <button class="more ntfy-b" data-notif>${IC.bell}Être prévenu des résultats</button>
     ${stamp()}
@@ -902,6 +909,18 @@ function matchRow(m,{scorersLine=false,odds=false,deb=false}={}){
     <span class="mr-s">${r?`${r.h}<i>-</i>${r.a}`:`<small>vs</small>${m.info&&m.info.dt?`<small class="hr">${fmtDay(m.info.dt)}</small>`:""}`}</span>
     <span class="mr-r">${logoHTML(m.away,32)}<span class="mr-n${aw?" w":""}">${esc(shortClub(m.away))}</span></span>${sc}${deb&&r?(()=>{try{const d=debrief(m);return d?`<span class="mr-t">${esc(d.title.replace(/\s*\(\d+-\d+\)$/,""))}</span>`:"";}catch(e){return "";}})():""}${odds?oddsLine(m):""}${r&&isNew(m)?`<span class="nv">Nouveau</span>`:""}</button>`;
 }
+/* Accueil : notre saison en trois chiffres (rang, écart, chances de titre), chacun mène à l'écran détaillé, puis le dernier article. */
+function saisonCard(){
+  const E=D.evo; if(!E||!E.maxJ) return "";
+  const j=E.maxJ, RH=E.rankHist, rk=c=>RH[c]&&RH[c][j-1], me=rk(MY_TEAM); if(!me) return "";
+  const pts=c=>E.games.filter(g=>g.club===c).reduce((s,g)=>s+(g.bp>g.bc?3:g.bp===g.bc?2:1),0), at=r=>Object.keys(RH).find(c=>RH[c][j-1]===r);
+  const ref=me===1?at(2):at(1), g=ref?pts(MY_TEAM)-pts(ref):0;
+  let pr=null; try{ const P=projection(); pr=P&&P.rest?P.rows.find(r=>r.club===MY_TEAM):null; }catch(e){}
+  const Js=uneJs(), a=Js.length?journeeArticle(Math.max(...Js)):null;
+  const t=(go,v,l)=>`<button data-go="${go}"><b>${v}</b><small>${l}</small></button>`;
+  return `<div class="ss">${t("classement",ordM(me),`${pts(MY_TEAM)} points`)}${ref?t("classement",g>0?"+"+g:g<0?String(g):"=",me===1?`sur ${esc(shortClub(ref))}`:g?"du 1er":"à égalité avec le 1er"):""}${pr?t("projection",pctP(pr.p1),"chances de titre"):""}</div>
+    ${a?`<button class="ss-une" data-go="une/${a.j}"><span>À la une</span><b>${esc(a.title)}</b></button>`:""}`;
+}
 function nextCard(club){
   const m=nextMatch(club); if(!m) return "";
   return `<h2>Prochain match</h2><button class="next" data-go="duel/${m.j}/${slug(m.home)}">
@@ -1045,11 +1064,14 @@ function pDuel(js,hs){
   if(!r) h+=oddsBlock(m);
   if(r){
     const col2=n=>{const s=scorers(n,j);return `<div class="list mini">${s.length?s.map(x=>`<div class="mini-row"><span>${esc(pName(x.name))}</span><b>${x.b}${x.t?`<small class="tr"> / ${x.t}</small>`:""}</b></div>`).join(""):`<div class="mini-row"><span>Pas de détail</span></div>`}</div>`;};
+    // match joué : notes et buteurs d'abord ; courbe du score et avant-match repliés (résumé visible sans déplier)
+    try{ h+=notesMatchHTML(m); }catch(e){}
     h+=`<h2>${G_("Buteurs","Buteuses")} du match${tipI("Buts, puis tirs tentés (quand la feuille de match les donne).")}</h2><div class="two">${col2(m.home)}${col2(m.away)}</div>`;
     try{ h+=gardiensMatchHTML(m); }catch(e){}
-    h+=momentumHTML(m);
-    try{ h+=notesMatchHTML(m); }catch(e){}
-    h+=oddsBlock(m);          // match joué : les cotes d'avant-match passent après le jeu
+    const mo=momentumHTML(m), HT=m.info&&m.info.mt;
+    if(mo) h+=foldH2(mo,HT?`Mi-temps ${HT[0]}-${HT[1]}`:"");
+    const ob=oddsBlock(m), o0=oddsOf(m);
+    if(ob) h+=foldH2(ob,o0?`${esc(shortClub(o0.fav==="h"?m.home:m.away))} ${fmtP(o0.fav==="h"?o0.p1:o0.p2)}, ${(o0.fav==="h"?r.h>r.a:r.a>r.h)?"vu juste":"surprise"}`:"","Avant le match");
   }
   const o=D.cal.find(x=>x.home===m.away&&x.away===m.home);
   if(o&&o.res) h+=`<h2>${o.j<j?"Match aller":"Match retour"} <span class="h2s">J${o.j}${o.date?", "+wkLabel(o.date):""}</span></h2><div class="list" style="margin-bottom:22px">${matchRow(o,{scorersLine:true})}</div>`;
@@ -1068,9 +1090,10 @@ function pDuel(js,hs){
   if((A.c.num&&A.c.num.inf.n)||(B.c.num&&B.c.num.inf.n)) rows+=row("En infériorité, écart par 2 min",perP(A.c.num&&A.c.num.inf),perP(B.c.num&&B.c.num.inf),sign1,"high");
   { const ba=numBilan(A.c), bb=numBilan(B.c); if(ba||bb) rows+=row("Bilan sup. + inf. sur la saison, par match",ba&&ba.reel,bb&&bb.reel,sign1,"high"); }
   if(!r){ h+=fichesHTML(m); try{ h+=discDuelHTML(m); }catch(e){} }
-  h+=`<h2>Face-à-face${tipI(`Sur fond vert, l'équipe la mieux placée sur chaque ligne. Chiffres de toute la saison à ce jour, stats individuelles hors journées non détaillées.`)}</h2><div class="duel">${rows}</div>`;
-  h+=`<h2>À surveiller</h2>`+[m.home,m.away].map(n=>{const ps=D.players.filter(p=>p.club===n).sort(scorerSort).slice(0,3);
+  let ff=`<h2>Face-à-face${tipI(`Sur fond vert, l'équipe la mieux placée sur chaque ligne. Chiffres de toute la saison à ce jour, stats individuelles hors journées non détaillées.`)}</h2><div class="duel">${rows}</div>`;
+  ff+=`<h2>À surveiller</h2>`+[m.home,m.away].map(n=>{const ps=D.players.filter(p=>p.club===n).sort(scorerSort).slice(0,3);
     return `<div class="list" style="margin-bottom:10px"><div class="lh">${logoHTML(n,32)}<b>${esc(n)}</b></div>${ps.length?ps.map(p=>playerRow(p,{showClub:false,max:ps[0].buts||1})).join(""):`<div class="empty">${G_("Aucun joueur saisi","Aucune joueuse saisie")}.</div>`}</div>`;}).join("");
+  h+=r?fold("Les deux équipes",ff.replace(/^<h2>Face-à-face/,'<h2 class="h3">Face-à-face').replace("<h2>À surveiller",'<h2 class="h3">À surveiller'),"Comparatif, joueurs clés"):ff;   // match joué : comparatif replié
   h+=`${stamp()}</main>`;
   return h;
 }
@@ -1114,16 +1137,107 @@ const uneNew=j=>!uneSeen().has(uneKey(j));
 function uneMark(j){ if(uneNew(j)){ UNE_SEEN.add(uneKey(j)); uneSave(); } }
 
 const lc0=s=>/^(Sur|À|En|Côté|Depuis|Trois|Quatre|Deux|Cinq)(?=[\s,'])/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;   // minuscule après « À noter, » sauf nom propre
+/* ============ ENJEUX : ce qu'une journée change (classement, projection, suite du calendrier) ============
+   Sert aux articles « À la une » et aux résumés de match. Tout est figé à la journée : un vieil article reste juste. */
+const ENJ={};
+function enjeux(j){
+  const key=D.at+"|"+j; if(ENJ[key]) return ENJ[key];
+  const RH=D.evo?D.evo.rankHist:{}, games=D.evo?D.evo.games:[], teams=Object.keys(RH);
+  const pts=(c,jj)=>games.filter(g=>g.club===c&&g.j<=jj).reduce((s,g)=>s+(g.bp>g.bc?3:g.bp===g.bc?2:1),0);
+  const rk=(c,jj)=>jj>=1&&RH[c]?RH[c][jj-1]||null:null;
+  const nJ=Math.max(0,...D.cal.map(m=>m.j)), ms=D.cal.filter(m=>m.j===j), complete=ms.length&&ms.every(m=>m.res);
+  const row=c=>{ const m=ms.find(x=>x.home===c||x.away===c), g=games.find(x=>x.club===c&&x.j===j);
+    return {club:c,pB:pts(c,j-1),pA:pts(c,j),rB:rk(c,j-1),rA:rk(c,j),m,res:g?(g.bp>g.bc?"V":g.bp===g.bc?"N":"D"):null,adv:m?(m.home===c?m.away:m.home):null}; };
+  const rows=teams.map(row).sort((a,b)=>(a.rA||99)-(b.rA||99));
+  // projections avant / après la journée (tirages moins nombreux que l'écran Projection : assez pour des tendances)
+  let pA=null,pB=null;
+  if(complete&&j>=3){ try{ pA=projection(j,2000); pB=projection(j-1,2000); }catch(e){} if(pA&&!pA.rest) pA=pB=null; }
+  const pr=(P,c)=>P?P.rows.find(r=>r.club===c):null;
+  rows.forEach(r=>{ const a=pr(pA,r.club), b=pr(pB,r.club); r.t1A=a?a.p1:null; r.t1B=b?b.p1:null; r.t3A=a?a.top3:null; r.t3B=b?b.top3:null; r.lastA=a?a.last:null; });
+  const next=D.cal.filter(m=>m.j===j+1&&!(m.res&&!complete));
+  return ENJ[key]={j,nJ,rows,complete,next,by:c=>rows.find(r=>r.club===c)};
+}
+// petites tournures communes
+const pctE=p=>p>=0.995?"plus de 99 %":p<0.01?"moins de 1 %":Math.round(p*100)+" %";
+const ptsE=n=>plurE(Math.abs(n),"point");
+/* Numéro de l'endroit du code qui demande une variante : chaque phrase-type tourne de façon régulière d'une journée à l'autre
+   (journée j : variante j, journée j+1 : la suivante...), au lieu d'un tirage au hasard qui retombe souvent sur la même. */
+/* Textes de notre équipe et articles de journée : générés dans l'ordre des journées, avec un compteur par emplacement.
+   Chaque fois qu'une phrase-type resservirait, on prend la variante suivante : pas de « Large succès » deux fois de suite. */
+const SEQ={deb:{at:null,cache:{},cnt:{}},art:{at:null,cache:{},cnt:{}}};
+function seqOf(k){ const S=SEQ[k]; if(S.at!==D.at){ S.at=D.at; S.cache={}; S.cnt={}; } return S; }
+function seqPick(S){ return a=>{ const k=slotOf(), n=S.cnt[k]||0; S.cnt[k]=n+1; return a[n%a.length]; }; }
+const SLOT={}; function slotOf(){ const k=(new Error().stack||"").split("\n")[3]||""; if(SLOT[k]==null){ let h=0; for(const c of k.replace(/.*:(\d+:\d+)\)?$/,"$1")) h=(h*31+c.charCodeAt(0))>>>0; SLOT[k]=h%97; } return SLOT[k]; }
+/* Paragraphe « course en tête et bas de tableau » d'un article de journée. */
+function enjeuxTexte(j,T,F){
+  const E=enjeux(j); if(!E.complete||j<2) return [];
+  const pick=seqPick(seqOf("art")), out=[], R=E.rows, L=R[0], S=R[1]; if(!L||!S) return out;
+  const gapA=L.pA-S.pA, sB=R.find(r=>r.rB===2), lB=R.find(r=>r.rB===1), gapB=lB&&sB?lB.pB-sB.pB:null;
+  const fx=[S,sB].find(r=>r&&r.res&&r.res!=="V"&&r.club!==L.club);      // le poursuivant a trébuché
+  const why=fx?(fx.res==="D"?`la défaite ${deE(T(fx.club))} ${fx.m.home===fx.club?`contre ${T(fx.adv)}`:`à ${T(fx.adv)}`}`:`du nul ${deE(T(fx.club))} face à ${T(fx.adv)}`.replace(/^du /,"le ")):"";
+  const ecart=n=>n?`${ptsE(n)} d'avance`:"l'avantage à la différence de buts", nB=gapB?ptsE(gapB):"zéro";
+  if(lB&&lB.club===L.club&&gapB!=null){
+    if(gapA>gapB) out.push(pick([`L'écart en tête passe de ${nB} à ${ptsE(gapA)}${why?`, ${T(L.club)} profitant de ${why}`:""}.`,
+      `${T(L.club)} creuse l'écart : ${ecart(gapA)} sur ${T(S.club)}, contre ${gapB} avant la journée${why?`, après ${why}`:""}.`]));
+    else if(gapA<gapB) out.push(gapA?pick([`La course en tête se resserre : plus que ${ptsE(gapA)} entre ${T(L.club)} et ${T(S.club)} (${gapB} avant la journée).`,`${T(S.club)} revient à ${ptsE(gapA)} ${deE(T(L.club))}, contre ${gapB} avant la journée.`])
+      :`${T(S.club)} recolle : ${T(L.club)} et ${T(S.club)} sont désormais à égalité de points, seule la différence de buts les départage.`);
+    else out.push(gapA?pick([`Son avance sur ${T(S.club)} reste de ${ptsE(gapA)}.`,`L'avance est inchangée : ${ptsE(gapA)} sur ${T(S.club)}, comme avant la journée.`,`Statu quo : ${T(S.club)} reste à ${ptsE(gapA)}.`])
+      :`${T(S.club)} reste à égalité de points, seule la différence de buts le sépare de la première place.`);
+  } else if(lB) out.push(gapA?`Le nouveau leader compte ${ecart(gapA)} sur ${T(S.club)}.`:`${T(L.club)} et ${T(S.club)} sont à égalité de points, la différence de buts tranchant pour la première place.`);
+  // projection : le titre, puis la plus grosse évolution (podium)
+  if(L.t1A!=null){ const d=L.t1A-L.t1B, mid=E.nJ&&j===Math.floor(E.nJ/2);
+    if(mid) out.push(`À mi-parcours, ${T(L.club)} boucle la phase aller en tête, avec ${pctE(L.t1A)} de chances de finir ${F?"première":"premier"} selon la projection.`);
+    else if(Math.abs(d)>=0.05) out.push(pick([`Selon la projection, ${T(L.club)} a désormais ${pctE(L.t1A)} de chances de finir ${F?"première":"premier"}, contre ${pctE(L.t1B)} avant la journée.`,
+      `Les chances de titre ${deE(T(L.club))} ${d>0?"grimpent":"baissent"} à ${pctE(L.t1A)} (${pctE(L.t1B)} avant la journée), d'après la projection.`]));
+    else if(L.t1A>=0.5) out.push(pick([`${T(L.club)} reste ${F?"la grande favorite":"le grand favori"} pour le titre (${pctE(L.t1A)} selon la projection).`,`La projection lui donne toujours ${pctE(L.t1A)} de chances de terminer en tête.`]));
+    else { const c2=R.slice(1).sort((a,b)=>b.t1A-a.t1A)[0]; out.push(`Le titre reste très ouvert : ${pctE(L.t1A)} de chances pour ${T(L.club)}, ${pctE(c2.t1A)} pour ${T(c2.club)} selon la projection.`); }
+    const mv=R.filter(r=>r!==L&&r.t3B!=null).map(r=>({r,d:r.t3A-r.t3B})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+    if(mv&&Math.abs(mv.d)>=0.12) out.push(mv.d>0?pick([`Gros coup pour ${T(mv.r.club)} dans la course au podium : ${pctE(mv.r.t3B)} de chances avant la journée, ${pctE(mv.r.t3A)} désormais.`,`${T(mv.r.club)} se replace pour le podium (${pctE(mv.r.t3A)} de chances, contre ${pctE(mv.r.t3B)} avant la journée).`])
+      :pick([`Coup d'arrêt pour ${T(mv.r.club)} : ses chances de podium tombent de ${pctE(mv.r.t3B)} à ${pctE(mv.r.t3A)}.`,`${T(mv.r.club)} voit le podium s'éloigner (${pctE(mv.r.t3A)} de chances, contre ${pctE(mv.r.t3B)} avant la journée).`])); }
+  // bas de tableau
+  const last=R[R.length-1], av=R[R.length-2];
+  if(j>=3&&last&&av){ const g=av.pA-last.pA;
+    out.push(g>=6?pick([`En bas, ${T(last.club)} est déjà à ${ptsE(g)} de ${T(av.club)}.`,`${T(last.club)} ferme la marche, distancé de ${ptsE(g)} par ${T(av.club)}.`])
+      :g===0?`En bas de tableau, ${T(last.club)} et ${T(av.club)} sont à égalité de points.`
+      :pick([`En bas de tableau, ${T(last.club)} pointe à ${ptsE(g)} de ${T(av.club)}.`,`${T(last.club)} reste dernier, à ${ptsE(g)} de ${T(av.club)}.`,`La lanterne rouge, ${T(last.club)}, compte ${ptsE(g)} de retard sur ${T(av.club)}.`])); }
+  return out;
+}
+/* Paragraphe « la suite » : l'affiche de la journée suivante et le prochain match de notre équipe. */
+function suiteTexte(j,T,F){
+  const E=enjeux(j); if(!E.complete||!E.next.length) return [];
+  const pick=seqPick(seqOf("art")), out=[], rA=c=>{const r=E.by(c);return r&&r.rA;};
+  const af=E.next.filter(m=>m.home!==MY_TEAM&&m.away!==MY_TEAM&&rA(m.home)&&rA(m.away)).sort((a,b)=>(rA(a.home)+rA(a.away))-(rA(b.home)+rA(b.away)))[0];
+  if(af&&rA(af.home)+rA(af.away)<=9){ const o=oddsOf(af), fav=o?(o.fav==="h"?af.home:af.away):null, pf=o?(o.fav==="h"?o.p1:o.p2):null;
+    out.push(pick([`Prochaine journée, l'affiche opposera ${T(af.home)} (${ordD(rA(af.home))}) à ${T(af.away)} (${ordD(rA(af.away))})`,`À suivre la semaine prochaine : ${T(af.home)} (${ordD(rA(af.home))}) contre ${T(af.away)} (${ordD(rA(af.away))})`])
+      +(fav&&pf<0.6?", un match très ouvert selon le modèle.":fav?`, avec ${T(fav)} ${F?"favorite":"favori"} à ${fmtP(pf)}.`:"."));
+  }
+  const my=E.next.find(m=>m.home===MY_TEAM||m.away===MY_TEAM);
+  if(my){ const dom=my.home===MY_TEAM, adv=dom?my.away:my.home, o=oddsOf(my), pw=o?(dom?o.p1:o.p2):null, ra=rA(adv);
+    const al=D.cal.find(x=>x.res&&x.j<my.j&&((x.home===adv&&x.away===MY_TEAM)||(x.home===MY_TEAM&&x.away===adv)));
+    out.push(pick([`${T(MY_TEAM)} ${dom?`recevra ${T(adv)}`:`se déplacera à ${T(adv)}`}${ra?` (${ordD(ra)})`:""}`,`Pour ${T(MY_TEAM)}, ce sera ${dom?`la réception ${deE(T(adv))}`:`un déplacement à ${T(adv)}`}${ra?` (${ordD(ra)})`:""}`])
+      +(pw!=null?`, avec ${fmtP(pw)} de chances de victoire selon le modèle`:"")
+      +(al?`. À l'aller, ${(()=>{const mh=al.home===MY_TEAM, my_=mh?al.res.h:al.res.a, op=mh?al.res.a:al.res.h; return my_>op?`victoire ${my_}-${op}`:my_<op?`défaite ${my_}-${op}`:`nul ${my_}-${op}`;})()}.`:"."));
+  }
+  return out;
+}
+// petites aides de rédaction communes aux articles et aux résumés
+const VOY=/^[aeiouyhéèêàâîôûAEIOUYHÉÈÊÀÂÎÔÛ]/, deE=x=>VOY.test(x)?"d'"+x:"de "+x, queE=x=>VOY.test(x)?"qu'"+x:"que "+x, plurE=(n,w,ws)=>`${n} ${n>1?(ws||w+"s"):w}`;
 function journeeArticle(j){
+  const S=seqOf("art"); if(j in S.cache) return S.cache[j];
+  [...new Set(D.cal.filter(m=>m.res&&m.j<=j).map(m=>m.j))].sort((a,b)=>a-b).filter(x=>!(x in S.cache)).forEach(x=>{ S.cache[x]=journeeArticle_(x); });
+  return S.cache[j]??null;
+}
+function journeeArticle_(j){
   const ms=D.cal.filter(m=>m.j===j), done=ms.filter(m=>m.res); if(!done.length) return null;
   const F=DEB_F, complete=done.length===ms.length;
   let seed=11; for(const ch of "J"+j+"|"+done.map(m=>m.home+m.res.h+"-"+m.res.a).join(",")) seed=(seed*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
   const keyOf=x=>{const m=x.match(/ (a|s'est|n'a|est|ont|se sont|pointe|compte|reste|garde|conserve) /); return m&&m.index<45?x.slice(m.index).split(" ").slice(0,3).join(" "):x.slice(0,18);};   // la tournure (« a dominé »), sans les noms
-  const usedT=new Set(), pick=a=>{const f=a.filter(x=>!usedT.has(keyOf(x))), r=(f.length?f:a)[Math.floor(rnd()*(f.length?f:a).length)]; usedT.add(keyOf(r)); return r;}, cap=s=>s.charAt(0).toUpperCase()+s.slice(1), lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+  // variante tournante : deux journées de suite ne reprennent pas la même tournure
+  const SQ=seqOf("art"), sp=seqPick(SQ), usedT=new Set(), pick=a=>{const f=a.filter(x=>!usedT.has(keyOf(x))), r=sp(f.length?f:a); usedT.add(keyOf(r)); return r;}, cap=s=>s.charAt(0).toUpperCase()+s.slice(1), lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
   const T=proseName;
-  const de=x=>/^[aeiouyhéèêàâîôûAEIOUYHÉÈÊÀÂÎÔÛ]/.test(x)?"d'"+x:"de "+x;
-  const plur=(n,w,ws)=>`${n} ${n>1?(ws||w+"s"):w}`;
+  const de=deE;
+  const plur=plurE;
   const nbL=["aucune","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"], nbf=n=>n<=10?nbL[n]:String(n);
   const ville=c=>{const k=norm(c), v=VILLES.find(([x])=>k.includes(x)); return v?v[1]:null;};
   const chez=c=>{const v=ville(c); return v?"à "+v:"sur le terrain "+de(T(c));};
@@ -1152,7 +1266,7 @@ function journeeArticle(j){
   const gapAt=jj=>{const a=atRank(1,jj), b=atRank(2,jj); return a&&b?pts(a,jj)-pts(b,jj):0;};
   const gap=gapAt(j), gapPrev=j>1?gapAt(j-1):0;
   // ---- titre
-  let title; const pickJ=a=>a[j%a.length];
+  let title; const pickJ=sp;
   if(newLeader) title=pickJ([`${T(leader)} prend la tête`,`${T(leader)} s'empare de la première place`,`Changement de leader : ${T(leader)} passe devant`,`${T(leader)} grimpe sur le trône`]);
   else if(upset&&upset.cote>=3) title=pickJ([`${T(upset.W)} crée l'exploit`,`Coup de tonnerre ${chez(upset.m.home)}`,`${T(upset.W)} fait tomber ${T(upset.L)}`,`La surprise ${de(T(upset.W))}`]);
   else if(leaderLost) title=pickJ([`${T(prevLeader)} trébuche mais reste en tête`,`Le leader chute, la course est relancée`,`${T(prevLeader)} tombe, sans perdre sa place`]);
@@ -1182,7 +1296,7 @@ function journeeArticle(j){
   angles.sort((a,b)=>b[0]-a[0]);
   const fortes=angles.filter(a=>a[0]===angles[0]?.[0]), ouverture=fortes.length?fortes[j%fortes.length][1]:"";
   const bilanP=ouverture&&!/domicile|déplacement|par match/.test(ouverture)
-    ?pick([`Au total : ${bil}, pour ${buts} buts (${moyS} par match).`,`Le bilan : ${bil}, et ${moyS} buts par match.`,`On compte ${bil}, pour ${buts} buts inscrits.`])
+    ?pick([`Au total : ${bil}, pour ${buts} buts (${moyS} par match).`,`Le bilan : ${bil}, et ${moyS} buts par match.`,`On compte ${bil}, pour ${buts} buts inscrits.`,`${cap(bil)} : voilà pour les chiffres, avec ${moyS} buts par match en moyenne.`])
     :ouverture?"":pick([`La ${ordJ} journée a livré son verdict : `,`Au terme de la ${ordJ} journée, on compte `,`Bilan de la ${ordJ} journée : `])+`${bil}, pour ${buts} buts inscrits (${moyS} par match).`;
   let chapo=[ouverture,bilanP].filter(Boolean).join(" ");
   if(!complete){ const r=ms.length-done.length; chapo+=` ${cap(nbf(r))} rencontre${r>1?"s restent":" reste"} à jouer.`; }
@@ -1204,7 +1318,7 @@ function journeeArticle(j){
     else if(x.marge<=2){ s=pick([`${T(x.W)} s'est imposé de justesse ${vs} (${sc(m)})${por}.`,
       ext?`${T(x.W)} a dû batailler jusqu'au bout ${chez(x.L)} (${sc(m)}).`:`${T(x.W)} a dû batailler jusqu'au bout pour venir à bout ${de(T(x.L))} (${sc(m)}).`,
       `C'est sur le fil que ${T(x.W)} ${ext?`s'est imposé ${chez(x.L)}`:`a battu ${T(x.L)}`} (${sc(m)}).`]); gen=s.startsWith("C'est"); }
-    else if(x.w==="a"){ s=pick([`${T(x.W)} est allé s'imposer ${chez(x.L)} (${sc(m)})${por}.`,`${T(x.W)} a ramené la victoire de son déplacement ${chez(x.L)} (${sc(m)})${por}.`]); }
+    else if(x.w==="a"){ s=pick([`${T(x.W)} est allé s'imposer ${chez(x.L)} (${sc(m)})${por}.`,`${T(x.W)} a ramené la victoire de son déplacement ${chez(x.L)} (${sc(m)})${por}.`,`Succès à l'extérieur pour ${T(x.W)}, ${chez(x.L).replace(/^à /,"à ")} (${sc(m)})${por}.`,`${T(x.W)} est reparti ${chez(x.L)} avec les trois points (${sc(m)})${por}.`]); }
     else { s=pick([`${T(x.W)} a battu ${T(x.L)} (${sc(m)})${por}.`,`${T(x.W)} a pris le meilleur sur ${T(x.L)} (${sc(m)})${por}.`,`Devant son public, ${T(x.W)} a dominé ${T(x.L)} (${sc(m)})${por}.`,
       `${T(x.W)} s'est défait ${de(T(x.L))} (${sc(m)})${por}.`,`Victoire ${de(T(x.W))} face à ${T(x.L)} (${sc(m)})${por}.`]); gen=/^(Devant|Victoire)/.test(s); }
     if(/^(Victoire|Large succès|La surprise)/.test(s)) s=s.replace(/, (porté|emmené) par /,", grâce notamment à ");
@@ -1214,7 +1328,7 @@ function journeeArticle(j){
   const P2=[];
   if(leader&&complete){
     const lp=pts(leader,j);
-    const ec=second?(gap?`${plur(gap,"longueur")} devant ${T(second)}`:`à égalité de points avec ${T(second)}`):"";
+    const ec=second&&j===1?(gap?`${plur(gap,"longueur")} devant ${T(second)}`:`à égalité de points avec ${T(second)}`):"";   // ensuite, l'écart est détaillé par enjeuxTexte
     P2.push(pick([`Au classement, ${T(leader)} ${newLeader?"occupe désormais":j===1?"occupe":pick(["conserve","garde"])} la première place avec ${lp} points${ec?", "+ec:""}.`,
       `${T(leader)} ${newLeader?"pointe désormais":j===1?"pointe":"pointe toujours"} en tête avec ${lp} points${ec?", "+ec:""}.`,
       `En tête, ${T(leader)} compte ${lp} points${ec?", "+ec:""}.`]));
@@ -1223,8 +1337,11 @@ function journeeArticle(j){
       if(up&&up.p-up.n>=2&&up.c!==leader) P2.push(pick([`${T(up.c)} réalise la bonne opération de la journée : ${ordD(up.p)} au coup d'envoi, ${ordD(up.n)} désormais.`,`${T(up.c)} gagne ${up.p-up.n} places et pointe au ${ordD(up.n)} rang.`]));
       const dn=mv.sort((a,b)=>(b.n-b.p)-(a.n-a.p))[0];
       if(dn&&dn.n-dn.p>=2) P2.push(`À l'inverse, ${T(dn.c)} recule du ${ordD(dn.p)} au ${ordD(dn.n)} rang.`); }
-    const lan=atRank(nC,j); if(lan&&j>=3) P2.push(pick([`${T(lan)} ferme la marche.`,`En bas de tableau, ${T(lan)} occupe la dernière place.`]));
+    const en=enjeuxTexte(j,T,F), mvs=P2.splice(1);       // écart en tête, projection, bas de tableau ; puis les mouvements de la journée
+    P2.push(...en.slice(0,-1),...mvs,...en.slice(-1));
   }
+  // ---- la suite : affiche de la prochaine journée et prochain match de notre équipe (tant qu'elle n'est pas jouée)
+  const P5=D.cal.some(m=>m.j===j+1&&!m.res)?suiteTexte(j,T,F):[];
   // ---- performances individuelles (déroulé et onglet joueurs par journée)
   const P3=[], pj=D.evo?D.evo.pj:{}, inJ=c=>done.some(m=>m.home===c||m.away===c);
   const ind=Object.entries(pj).map(([k,d])=>{const i=k.indexOf("|");return {club:k.slice(0,i),name:k.slice(i+1),b:d.b[j-1]||0,t:d.t[j-1]||0,tot:d.b.slice(0,j).reduce((s,v)=>s+(v||0),0),totP:d.b.slice(0,j-1).reduce((s,v)=>s+(v||0),0)};})
@@ -1232,18 +1349,23 @@ function journeeArticle(j){
   const bj=ind.filter(x=>x.b>0&&inJ(x.club)).sort((a,b)=>b.b-a.b||(a.t||99)-(b.t||99));
   if(bj.length){ const b=bj[0], eg=bj.filter(x=>x!==b&&x.b===b.b);
     P3.push(pick([`Sur le plan individuel, ${nmFull(b.name)} (${T(b.club)}) a été ${F?"la meilleure buteuse":"le meilleur buteur"} de la journée avec ${plur(b.b,"but")}${b.t>b.b?` en ${b.t} tirs`:""}.`,
-      `${F?"Meilleure buteuse":"Meilleur buteur"} de la journée, ${nmFull(b.name)} (${T(b.club)}) a trouvé le chemin des filets à ${b.b} reprises${b.t>b.b?` sur ${b.t} tirs`:""}.`])+(eg.sort((a,b)=>(b.club===MY_TEAM)-(a.club===MY_TEAM)),eg.length?` ${eg.length>3?`Ils sont ${eg.length+1} à avoir atteint ce total, dont`:eg.length>1?`${cap(nbL[eg.length])} autres ${F?"joueuses":"joueurs"} ont fait aussi bien :`:"Même total pour"} ${eg.slice(0,eg.length>3?2:3).map(x=>`${nmFull(x.name)} (${T(x.club)})`).join(", ").replace(/, ([^,]*)$/," et $1")}.`:""));
+      `${F?"Meilleure buteuse":"Meilleur buteur"} de la journée, ${nmFull(b.name)} (${T(b.club)}) a trouvé le chemin des filets à ${b.b} reprises${b.t>b.b?` sur ${b.t} tirs`:""}.`,
+      `Personne n'a fait mieux ${queE(nmFull(b.name))} (${T(b.club)}) ce week-end : ${plur(b.b,"but")}${b.t>b.b?` en ${b.t} tirs`:""}.`,
+      `${nmFull(b.name)} (${T(b.club)}) signe la plus grosse performance offensive de la journée, avec ${plur(b.b,"but")}${b.t>b.b?` pour ${b.t} tirs`:""}.`])+(eg.sort((a,b)=>(b.club===MY_TEAM)-(a.club===MY_TEAM)),eg.length?` ${eg.length>3?`Ils sont ${eg.length+1} à avoir atteint ce total, dont`:eg.length>1?`${cap(nbL[eg.length])} autres ${F?"joueuses":"joueurs"} ont fait aussi bien :`:"Même total pour"} ${eg.slice(0,eg.length>3?2:3).map(x=>`${nmFull(x.name)} (${T(x.club)})`).join(", ").replace(/, ([^,]*)$/," et $1")}.`:""));
     const ef=bj.filter(x=>x!==b&&x.t>=6&&x.b/x.t>=0.75).sort((a,b)=>b.b/b.t-a.b/a.t)[0];
     if(ef) P3.push(pick([`Mention aussi pour ${nmFull(ef.name)} (${T(ef.club)}), ${plur(ef.b,"but")} en ${ef.t} tirs.`,`Belle efficacité également pour ${nmFull(ef.name)} (${T(ef.club)}) : ${ef.b} sur ${ef.t}.`])); }
   const sv={}; done.forEach(m=>((m.info&&m.info.ev)||[]).forEach(e=>{ if(e.c==="A"&&e.n){ const c=e.s==="h"?m.home:m.away, k=c+"|"+e.n; sv[k]=(sv[k]||0)+1; } }));
   const gk=Object.entries(sv).sort((a,b)=>b[1]-a[1])[0];
   if(gk&&gk[1]>=8){ const i=gk[0].indexOf("|");
-    P3.push(pick([`Dans les buts, ${nmFull(gk[0].slice(i+1))} (${T(gk[0].slice(0,i))}) a signé ${gk[1]} arrêts, le meilleur total de la journée.`,`Côté ${F?"gardiennes":"gardiens"}, ${nmFull(gk[0].slice(i+1))} (${T(gk[0].slice(0,i))}) s'est distingué${F?"e":""} avec ${gk[1]} arrêts.`])); }
+    P3.push(pick([`Dans les buts, ${nmFull(gk[0].slice(i+1))} (${T(gk[0].slice(0,i))}) a signé ${gk[1]} arrêts, le meilleur total de la journée.`,`Côté ${F?"gardiennes":"gardiens"}, ${nmFull(gk[0].slice(i+1))} (${T(gk[0].slice(0,i))}) s'est distingué${F?"e":""} avec ${gk[1]} arrêts.`,
+      `${gk[1]} arrêts : c'est le total ${de(nmFull(gk[0].slice(i+1)))} (${T(gk[0].slice(0,i))}), ${F?"la gardienne":"le gardien"} la plus en vue du week-end.`.replace("la plus en vue",F?"la plus en vue":"le plus en vue"),`Mention spéciale pour ${nmFull(gk[0].slice(i+1))} (${T(gk[0].slice(0,i))}) et ses ${gk[1]} arrêts.`])); }
   else { const ga=games.filter(g=>g.j===j&&g.arrets).sort((a,b)=>b.arrets-a.arrets)[0];
     if(ga&&ga.arrets>=10) P3.push(`Côté ${F?"gardiennes":"gardiens"}, ${T(ga.club)} a signé ${ga.arrets} arrêts, le meilleur total de la journée.`); }
   const season=[...ind].sort((a,b)=>b.tot-a.tot)[0];
   if(season&&season.tot&&j>1){ const prev=[...ind].sort((a,b)=>b.totP-a.totP)[0], kept=prev&&prev.name===season.name&&prev.club===season.club;
-    P3.push(`Au classement des ${F?"buteuses":"buteurs"}, ${nmFull(season.name)} (${T(season.club)}) ${kept?pick(["reste en tête","conserve la première place"]):"prend la tête"} avec ${plur(season.tot,"but")}.`); }
+    const sec=[...ind].sort((a,b)=>b.tot-a.tot)[1], av=sec?season.tot-sec.tot:0;
+    P3.push(pick([`Au classement des ${F?"buteuses":"buteurs"}, ${nmFull(season.name)} (${T(season.club)}) ${kept?pick(["reste en tête","conserve la première place"]):"prend la tête"} avec ${plur(season.tot,"but")}${av>0?`, ${av} de plus que ${nmFull(sec.name)}`:""}.`,
+      `${nmFull(season.name)} (${T(season.club)}) ${kept?"est toujours":"devient"} ${F?"la meilleure buteuse":"le meilleur buteur"} de la poule (${plur(season.tot,"but")}${av>0?`, ${av} d'avance sur ${nmFull(sec.name)}`:""}).`])); }
   const shotsOf=n=>{const d=pj[MY_TEAM+"|"+n];return d?d.t[j-1]:null;};
   // ---- notre équipe : récit dans l'article + encadré chiffré (débrief du match, buteurs, gardien, tirs, classement)
   let focus=null;
@@ -1281,15 +1403,21 @@ function journeeArticle(j){
     const txt=(d?d.chapo:"")+(rN&&complete?(Gn?` Les ${Gn} ${rP&&rN<rP?"remontent":rP&&rN>rP?"reculent":"pointent"} au ${ordD(rN)} rang.`:` ${T(MY_TEAM)} pointe au ${ordD(rN)} rang.`):"");
     focus={team:T(MY_TEAM),res,score:sc(ms_),title:d?d.title:`${T(ms_.home)} - ${T(ms_.away)} (${sc(ms_)})`,text:txt,st,go:`duel/${ms_.j}/${slug(ms_.home)}`,
       card:`${T(MY_TEAM)} : ${res==="V"?"victoire":res==="D"?"défaite":"nul"} ${sc(ms_)} ${side==="h"?"contre":"à"} ${side==="h"?T(adv):(ville(adv)||T(adv))}`};
-    if(ts[0]&&!P3.some(x=>x.includes(nmFull(ts[0].name)))) P3.push(`Côté ${T(MY_TEAM)}, ${nmFull(ts[0].name)} a été ${F?"la meilleure réalisatrice":"le meilleur réalisateur"} avec ${plur(ts[0].b,"but")}${(()=>{const t=shotsOf(ts[0].name);return t&&t>ts[0].b?` en ${t} tirs`:"";})()}.`);
+    if(ts[0]&&!P3.some(x=>x.includes(nmFull(ts[0].name)))){ const tt=(()=>{const t=shotsOf(ts[0].name);return t&&t>ts[0].b?` en ${t} tirs`:"";})();
+      P3.push(pick([`Côté ${T(MY_TEAM)}, ${nmFull(ts[0].name)} a été ${F?"la meilleure réalisatrice":"le meilleur réalisateur"} avec ${plur(ts[0].b,"but")}${tt}.`,`Chez ${F?"les Riolaises":"les Riolais"}, c'est ${nmFull(ts[0].name)} qui a le plus marqué (${plur(ts[0].b,"but")}${tt}).`.replace(F?"les Riolaises":"les Riolais",Gn?"les "+Gn:T(MY_TEAM)),`${nmFull(ts[0].name)} a mené l'attaque ${de(T(MY_TEAM))} avec ${plur(ts[0].b,"but")}${tt}.`])); }
   }
   // ---- le chiffre
-  let fig=null;
-  if(prolific&&prolific.tot>=60) fig=`${prolific.tot} buts, c'est le total du match le plus prolifique de la journée, ${T(prolific.m.home)} - ${T(prolific.m.away)} (${sc(prolific.m)}).`;
-  else if(big&&big.marge>=8) fig=`+${big.marge}, c'est le plus large écart de la journée, signé ${T(big.W)} face à ${T(big.L)}.`;
-  else if(nDom>=R.length-1&&R.length>=3) fig=`${nDom} sur ${R.length}, les équipes qui recevaient ont presque toutes gagné.`;
-  else if(nExt>=Math.ceil(R.length/2)&&R.length>=3) fig=`${nExt} sur ${R.length}, une journée faste pour les équipes en déplacement.`;
-  else fig=`${String(Math.round(moy*10)/10).replace(".",",")}, c'est le nombre moyen de buts par match.`;
+  const figs=[];      // candidats [force, type, texte] : on évite de reprendre le même type que la journée précédente
+  if(prolific&&prolific.tot>=60) figs.push([prolific.tot/70,"tot",`${prolific.tot} buts, c'est le total du match le plus prolifique de la journée, ${T(prolific.m.home)} - ${T(prolific.m.away)} (${sc(prolific.m)}).`]);
+  if(big&&big.marge>=8){ const recJ=D.cal.filter(m=>m.res&&m.j<j).reduce((a,m)=>Math.max(a,Math.abs(m.res.h-m.res.a)),0);
+    figs.push([big.marge/14+(big.marge>recJ&&j>2?0.6:0),"marge",big.marge>recJ&&j>2?`+${big.marge} : jamais un match n'avait été aussi déséquilibré cette saison (${T(big.W)} face à ${T(big.L)}, ${sc(big.m)}).`:`+${big.marge}, c'est le plus large écart de la journée, signé ${T(big.W)} face à ${T(big.L)}.`]); }
+  if(nDom>=R.length-1&&R.length>=3) figs.push([0.8,"dom",`${nDom} sur ${R.length}, les équipes qui recevaient ont presque toutes gagné.`]);
+  if(nExt>=Math.ceil(R.length/2)&&R.length>=3) figs.push([0.8,"ext",`${nExt} sur ${R.length}, une journée faste pour les équipes en déplacement.`]);
+  if(bj.length&&bj[0].b>=12) figs.push([bj[0].b/14,"but",`${bj[0].b}, c'est le nombre de buts ${de(nmFull(bj[0].name))} (${T(bj[0].club)}), le meilleur total individuel de la journée.`]);
+  { const E=enjeux(j), L=E.rows[0]; if(L&&L.t1A!=null&&L.t1B!=null&&Math.abs(L.t1A-L.t1B)>=0.1) figs.push([0.9+Math.abs(L.t1A-L.t1B),"proj",`${pctE(L.t1A)}, les chances de titre ${de(T(L.club))} selon la projection (${pctE(L.t1B)} avant la journée).`]); }
+  figs.push([0.1,"moy",`${String(Math.round(moy*10)/10).replace(".",",")}, c'est le nombre moyen de buts par match.`]);
+  figs.sort((a,b)=>b[0]-a[0]);
+  const fig=(figs.find((x,i)=>i<3&&x[1]!==["tot","marge","proj","but"][j%4])||figs[0])[2];
   // ---- tendances de la saison, figées à la journée : séries, forme récente, bilans à domicile et à l'extérieur
   const P4=[];
   if(j>=3&&complete){ const fa=[], teams=Object.keys(RH);
@@ -1314,11 +1442,12 @@ function journeeArticle(j){
     // deux tendances, en alternant d'une journée à l'autre pour ne pas répéter les mêmes
     fa.sort((a,b)=>b[0]-a[0]); const pool=fa.slice(0,6);
     if(pool.length){ const a=pool[j%pool.length], b=pool.length>1?pool[(j+1+Math.floor(pool.length/2))%pool.length]:null;
-      { const pre=pick(["Côté tendances, ","À noter, ","Sur la durée, ",""]); P4.push(pre?pre+lc0(a[1]):a[1]); } if(b&&b!==a) P4.push(b[1]); } }
+      { const pre=pick(["À noter, ","Sur la durée, ",""]); P4.push(pre?pre+lc0(a[1]):a[1]); } if(b&&b!==a) P4.push(b[1]); } }
   const d=ms.find(m=>m.date)?.date;
   // l'ordre des paragraphes change d'une journée à l'autre : classement puis joueurs, ou l'inverse
-  const corps=j%2?[P1,P2,P4,P3]:[P1,P3,P2,P4];
-  return {j,title,chapo,paras:corps.map(x=>x.join(" ")).filter(Boolean),focus,fig,complete,n:done.length,of:ms.length,date:d};
+  const lab=new Map([[P1,"Les résultats"],[P2,"Au classement"],[P3,"Les individualités"],[P4,"Les tendances"],[P5,"La suite"]]);
+  const corps=(j%2?[P1,P2,P4,P3,P5]:[P1,P3,P2,P4,P5]).filter(x=>x.length);      // petit intertitre par paragraphe : plus facile à parcourir
+  return {j,title,chapo,paras:corps.map(x=>x.join(" ")),heads:corps.map(x=>lab.get(x)),focus,fig,complete,n:done.length,of:ms.length,date:d};
 }
 
 function pUne(arg){
@@ -1332,7 +1461,7 @@ function pUne(arg){
     const i=Js.indexOf(j), nw=Js[i-1], od=Js[i+1];
     return pageHead("À la une")+`<main>
       <div class="deb une-a"><div class="une-m">Journée ${j}${a.date?", "+wkLabel(a.date):""}${a.complete?"":` <span class="une-p">${a.n}/${a.of} matchs</span>`}</div>
-      <h3>${esc(a.title)}</h3><p class="deb-ch">${esc(a.chapo)}</p>${a.paras.map(p=>`<p>${esc(p)}</p>`).join("")}
+      <h3>${esc(a.title)}</h3><p class="deb-ch">${esc(a.chapo)}</p>${a.paras.map((p,i)=>`${a.heads&&a.heads[i]?`<h4 class="art-h">${a.heads[i]}</h4>`:""}<p>${esc(p)}</p>`).join("")}
       ${a.focus?`<button class="une-fo" data-go="${a.focus.go}"><small>Focus ${esc(a.focus.team)}</small><b>${esc(a.focus.title)}</b><span>${esc(a.focus.text)}</span>${a.focus.st.length?`<dl class="une-st">${a.focus.st.map(([l,v])=>`<dt>${l}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}<em>Lire le débrief du match ›</em></button>`:""}
       ${a.fig?`<p class="deb-f"><b>Le chiffre :</b> ${esc(a.fig)}</p>`:""}
       <button class="deb-c" data-deb="${esc("une|"+j)}">Copier l'article</button></div>
@@ -1365,19 +1494,21 @@ function notifSheet(){
    Les matchs restants sont simulés 5 000 fois avec le modèle des cotes (force des équipes + avantage du terrain,
    écart tiré au hasard autour de la prévision). On compte la place finale de chaque équipe dans chaque simulation.
    Le tirage est fixé par les données : la page affiche toujours les mêmes chiffres tant qu'aucun résultat n'arrive. */
-let PROJ=null;
-function projection(){
-  const key=D.at+"|"+D.cal.filter(m=>m.res).length; if(PROJ&&PROJ.key===key) return PROJ;
-  const games=D.evo?D.evo.games:[], teams=[...new Set(games.map(g=>g.club))]; if(!teams.length) return null;
-  const rest=D.cal.filter(m=>!m.res&&teams.includes(m.home)&&teams.includes(m.away));
-  const M=modelBefore(999); if(!M) return null;
+let PROJ={};
+/* Projection de fin de saison (tirages aléatoires des matchs restants). jMax : « telle qu'on la voyait à l'issue de la journée jMax »
+   (résultats des journées suivantes ignorés), pour mesurer dans les articles ce qu'une journée a changé. Sans jMax : aujourd'hui. */
+function projection(jMax,N=5000){
+  const J=jMax||999, key=D.at+"|"+D.cal.filter(m=>m.res).length+"|"+J+"|"+N; if(PROJ[key]) return PROJ[key];
+  const games=(D.evo?D.evo.games:[]).filter(g=>g.j<=J), teams=[...new Set((D.evo?D.evo.games:[]).map(g=>g.club))]; if(!teams.length) return null;
+  const rest=D.cal.filter(m=>!(m.res&&m.j<=J)&&teams.includes(m.home)&&teams.includes(m.away));
+  const M=modelBefore(J+1); if(!M) return null;
   const base={}; teams.forEach(t=>{ const gs=games.filter(g=>g.club===t);
     base[t]={pts:gs.reduce((s,g)=>s+(g.bp>g.bc?3:g.bp===g.bc?2:1),0),diff:gs.reduce((s,g)=>s+g.bp-g.bc,0),bp:gs.reduce((s,g)=>s+g.bp,0),j:gs.length}; });
   const avg=games.reduce((s,g)=>s+g.bp,0)/Math.max(1,games.length);
   let seed=7; for(const ch of D.cal.filter(m=>m.res).map(m=>m.j+m.home+m.res.h+"-"+m.res.a).join("|")) seed=(seed*31+ch.charCodeAt(0))>>>0;   // même tirage tant que les résultats ne changent pas
   const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
   const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
-  const N=5000, n=teams.length, pos={}, ptsS={}; teams.forEach(t=>{pos[t]=new Array(n).fill(0); ptsS[t]=[];});
+  const n=teams.length, pos={}, ptsS={}; teams.forEach(t=>{pos[t]=new Array(n).fill(0); ptsS[t]=[];});
   const exp=rest.map(m=>({h:m.home,a:m.away,d:(M.r[m.home]||0)-(M.r[m.away]||0)+ODDS.home}));
   for(let s=0;s<N;s++){
     const st={}; teams.forEach(t=>st[t]={pts:base[t].pts,diff:base[t].diff,bp:base[t].bp});
@@ -1391,7 +1522,7 @@ function projection(){
     let lo=0,acc=0; while(acc+P[lo]<0.1&&lo<n-1){acc+=P[lo];lo++;} let hi=n-1; acc=0; while(acc+P[hi]<0.1&&hi>0){acc+=P[hi];hi--;}
     return {club:t,now:base[t].pts,j:base[t].j,mean,p10:q(ptsS[t],0.1),p90:q(ptsS[t],0.9),P,p1:P[0],top3:P[0]+P[1]+(P[2]||0),last:P[n-1],lo:lo+1,hi:hi+1,
       exp:P.reduce((s,p,i)=>s+p*(i+1),0)}; }).sort((a,b)=>a.exp-b.exp||b.mean-a.mean);
-  return PROJ={key,rows,rest:rest.length,n,played:D.cal.filter(m=>m.res).length};
+  return PROJ[key]={key,rows,rest:rest.length,n,played:D.cal.filter(m=>m.res&&m.j<=J).length};
 }
 const pctP=p=>p>=0.995?"> 99 %":p<=0?"-":p<0.005?"< 1 %":Math.round(p*100)+" %";
 function pProjection(){
@@ -1518,20 +1649,29 @@ function evParse(s){
 function nmFull(n){ const s=splitName(n), cw=x=>x.toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(y,p,c)=>p+c.toUpperCase());
   return (s.first?cw(s.first)+" ":"")+cw(s.last||n); }
 function debrief(m){
+  if(!m.res) return null;
+  if(m.home!==MY_TEAM&&m.away!==MY_TEAM) return debrief_(m);
+  const S=seqOf("deb"), k=m.j+"|"+m.home; if(S.cache[k]) return S.cache[k];
+  D.cal.filter(x=>x.res&&(x.home===MY_TEAM||x.away===MY_TEAM)&&x.j<=m.j&&!S.cache[x.j+"|"+x.home]).sort((a,b)=>a.j-b.j)
+    .forEach(x=>{ S.cache[x.j+"|"+x.home]=debrief_(Object.assign(Object.create(x),{__seq:S})); });
+  return S.cache[k]||debrief_(m);
+}
+function debrief_(m){
   const r=m.res; if(!r) return null;
   const I=m.info||{}, ev=I.ev||[], F=DEB_F;
   let seed=0; for(const ch of m.j+"|"+m.home+"|"+m.away) seed=(seed*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
-  const pick=a=>a[Math.floor(rnd()*a.length)];
+  // variante tournante : pour une même équipe, deux journées de suite ne reprennent pas la même tournure au même endroit
+  const pick=m.__seq?seqPick(m.__seq):(a=>a[(m.j+seed%7+slotOf())%a.length]);
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const g={e:F?"e":"",il:F?"elle":"il",Il:F?"Elle":"Il",gk:F?"gardienne":"gardien",but:F?"buteuse":"buteur",j:F?"joueuse":"joueur",
     att:F?"attaquantes":"attaquants",aut:F?"autrice":"auteur",un:F?"une":"un"};
   const tN=proseName;
   const O={h:"a",a:"h"}, club={h:m.home,a:m.away}, T={h:tN(m.home),a:tN(m.away)};
-  const de=x=>/^[aeiouyhéèêàâîôûAEIOUYHÉÈÊÀÂÎÔÛ]/.test(x)?"d'"+x:"de "+x;
+  const de=deE;
   const mn=t=>{const v=Math.min(60,Math.max(1,Math.ceil(t/60)));return v===1?"1re":v+"e";};
   const sc=(h,a)=>`${h}-${a}`, nm=n=>n?nmFull(n):"";
-  const plur=(n,w,ws)=>`${n} ${n>1?(ws||w+"s"):w}`;
+  const plur=plurE;
   const nbL=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"], nb=n=>n<=10?nbL[n]:String(n);
   // ---- chronologie des buts
   let G=[]; const goalsEv=ev.filter(e=>e.c==="B"||e.c==="P");
@@ -1619,14 +1759,15 @@ function debrief(m){
   let chapo;
   { const Wx=w?X(w,true):null, Lx=w?X(l,true):null;
     const rangs=rb.h&&rb.a&&m.j>2?` (${ordD(rb[w||"h"])} contre ${ordD(rb[l||"a"])} au coup d'envoi)`:"";
-    const after="", afterS=w&&ra[w]===1&&angle!=="tete"?pick([` ${Wn} s'installe en tête du classement.`,` Au passage, ${Wn} prend la tête du classement.`,` ${Wn} est le nouveau leader.`]):"";
+    const after="", afterS=w&&ra[w]===1&&rb[w]!==1&&angle!=="tete"?pick([` ${Wn} s'installe en tête du classement.`,` Au passage, ${Wn} prend la tête du classement.`,` ${Wn} est le nouveau leader.`]):"";
     const C={
       nul:[`${T.h} et ${T.a} se sont quittés sur un match nul (${score})${equal&&equal.t>=3300?", arraché dans les dernières minutes":""}.`,`Pas de vainqueur entre ${T.h} et ${T.a} : ${score} au coup de sifflet final.`],
       invaincu:[`Invaincu jusque-là, ${Ln} a cédé face à ${Wn} (${score})${after}.`,`${Ln} restait sur ${plur((ctx[l]||ctx.h).v,"victoire")}${(ctx[l]||ctx.h).nul?" et "+plur((ctx[l]||ctx.h).nul,"nul"):""} en ${plur((ctx[l]||ctx.h).n,"match")}. ${Wn} a mis fin à la série (${score})${after}.`],
       tete:[`En s'imposant ${score} face à ${Ln}, ${Wn} prend la tête du classement.`,`${Wn} a battu ${Ln} (${score}) et s'empare de la première place.`],
       remontada:[`Mené de ${plur(comeback,"but")}, ${Wn} a fini par renverser ${Ln} (${score}).`,`${Wn} est revenu de loin pour s'imposer face à ${Ln} (${score})${after}.`],
       suspense:[`Il a fallu attendre les dernières minutes pour départager ${T.h} et ${T.a} : ${Wn} l'emporte ${score}${after}.`,`${Wn} s'est imposé d'un souffle face à ${Ln} (${score}) au terme d'un final irrespirable${after}.`],
-      demo:[`${Wn} n'a laissé aucune chance à ${Ln} (${score})${after}.`,`Large succès ${de(Wn)}, qui a surclassé ${Ln} (${score})${after}.`],
+      demo:[`${Wn} n'a laissé aucune chance à ${Ln} (${score})${after}.`,`Large succès ${de(Wn)}, qui a surclassé ${Ln} (${score})${after}.`,`Match à sens unique entre ${T.h} et ${T.a} : ${score}, et ${Wn} n'a jamais été inquiété${after}.`.replace("inquiété",F?"inquiétée":"inquiété"),
+        `${marge} buts d'écart au coup de sifflet final : ${Wn} a déroulé face à ${Ln} (${score})${after}.`,`${Ln} n'a pas existé face à ${Wn}, vainqueur ${score}${after}.`],
       premiere:[`${Wn} attendait ce moment depuis le début de saison : ${pick(["premier succès","première victoire"])} face à ${Ln} (${score}).`],
       serie:[`${Wn} enchaîne une ${ctx[w]?ctx[w].sv+1:0}e victoire de rang, cette fois face à ${Ln} (${score})${after}.`],
       maitrise:[`${Wn} a dominé ${Ln} de bout en bout (${score})${after}.`,`Jamais mené, ${Wn} a pris le meilleur sur ${Ln} (${score})${after}.`],
@@ -1667,7 +1808,7 @@ function debrief(m){
       `${S.N} ${S.v("signe","signent")} une série de ${x.k}-0 (${mn(x.t0)}-${mn(x.t1)})`]);
     if(x.star) s+=pick([`, avec ${nb(x.star[1])} buts ${de(nm(x.star[0]))}`,`, dont ${nb(x.star[1])} réalisations ${de(nm(x.star[0]))}`,`, avec ${nm(x.star[0])} en fer de lance (${x.star[1]} buts)`]);
     if(d===0) s+=pick([` : retour à égalité (${Sc})`,`, et le score revient à égalité (${Sc})`,` : tout est à refaire (${Sc})`]);
-    else if(d>0&&d0<0) s+=pick([` : changement de leader (${Sc})`,`, et le match bascule (${Sc})`,` : le score a changé de camp (${Sc})`]);
+    else if(d>0&&d0<0) s+=pick([` : ${S.t} ${S.v("passe","passent")} devant (${Sc})`,`, et le match bascule (${Sc})`,` : le score a changé de camp (${Sc})`]);
     else if(d>0&&d0===0) s+=pick([` : l'écart est fait (${Sc})`,`, et l'écart se creuse (${Sc})`]);
     else if(d<0) s+=pick([` : l'écart retombe à ${plur(-d,"but")} (${Sc})`,`, et il n'y a plus que ${plur(-d,"but")} d'écart (${Sc})`]);
     else s+=pick([` (${Sc})`,`, ${Sc} au bout`,` : ${Sc}`]);
@@ -1730,6 +1871,8 @@ function debrief(m){
       opts.push(dom?pick([`Prochain rendez-vous : la réception ${de(tN(adv))}.`,`${S.N} ${S.v("recevra","recevront")} ${tN(adv)} lors de la prochaine journée.`]):pick([`Prochaine étape : un déplacement à ${tN(adv)}.`,`${S.N} ${S.v("se déplacera","se déplaceront")} à ${tN(adv)} lors de la prochaine journée.`])); }
     if(opts.length&&rnd()<0.8) chute=pick(opts);
   }
+  const impact=impactTexte(m,w,T,F,pick);
+  if(impact) chute=impact+(chute&&/^Prochain|recevra|déplacera/.test(chute)?" "+chute:"");
   const aller=D.cal.find(x=>x.home===m.away&&x.away===m.home&&x.j<m.j&&x.res);
   if(aller&&w&&!chute){ const won=(aller.home===club[w]?aller.res.h>aller.res.a:aller.res.a>aller.res.h); chute=won?`${T[w]} avait déjà gagné à l'aller (${sc(aller.res.h,aller.res.a)}).`:`${T[w]} prend sa revanche du match aller (${sc(aller.res.h,aller.res.a)}).`; }
   // ---- joueurs clés : cités dans le texte, à la manière d'un article
@@ -1785,7 +1928,9 @@ function debrief(m){
             `${a} a fait souffrir la défense adverse avec ${plur(A1[1],"but")}, et ${b} en a ajouté ${B1[1]}.`+extra(w,A1[0],A1[1]),
             `Portée par ${a} (${stat(w,A1[0],A1[1])}) et ${b} (${stat(w,B1[0],B1[1])}), l'attaque ${S.de} a fait mal`+"."+extra(w,A1[0],A1[1])+``])
           :pick([`${a} a porté l'attaque ${S.de} avec ${plur(A1[1],"but")}`+"."+extra(w,A1[0],A1[1])+``,`${cap(g.aut)} de ${plur(A1[1],"but")} (${stat(w,A1[0],A1[1])}), ${a} a été le fer de lance ${S.de}`+"."+extra(w,A1[0],A1[1])+``]));
-        if(B1) P3[P3.length-1]+=extra(w,B1[0],B1[1]);
+        if(B1){ const eA=extra(w,A1[0],A1[1]), eB=extra(w,B1[0],B1[1]);
+          if(record(w,A1[0],A1[1])==="rec"&&record(w,B1[0],B1[1])==="rec"&&!lead1(A1[0])&&!lead1(B1[0])) P3[P3.length-1]=P3[P3.length-1].replace(eA,"")+` ${a} et ${b} signent au passage leur meilleur total de la saison.`;
+          else P3[P3.length-1]+=eB; }
         done.add(A1[0]); if(B1) done.add(B1[0]); } }
     const gk=["h","a"].flatMap(s=>Object.entries(saves[s]).map(([n,v])=>({s,n,v,pct:Object.keys(saves[s]).length===1?v/(v+(s==="h"?r.a:r.h)):null})))
       .sort((a,b)=>(b.s===w)-(a.s===w)||b.v-a.v).find(x=>(x.v>=10&&(x.pct===null||x.pct>=0.3))||(x.pct!==null&&x.pct>=0.35&&x.v>=6));
@@ -1803,6 +1948,31 @@ function debrief(m){
   return {title,chapo,paras:[P1.join(" "),P2.join(" ")].filter(Boolean),key:key.slice(0,5),fig:fig&&fig.txt,F};
 }
 function ordD(n){ return n===1?"1er":n+"e"; }
+/* Résumé de match : ce que le résultat change pour l'équipe suivie (la nôtre si elle joue, sinon le vainqueur).
+   Classement à l'issue de la journée, évolution des chances (projection), records de la saison. */
+function impactTexte(m,w,T,F,pick){
+  const E=enjeux(m.j); if(!E.complete) return "";
+  const side=m.home===MY_TEAM?"h":m.away===MY_TEAM?"a":(w||"h"), c=side==="h"?m.home:m.away, r=E.by(c); if(!r||!r.rA) return "";
+  const N=T[side], res=r.res, R=E.rows, L=R[0], out=[];
+  const quoi=res==="V"?pick(["Avec ce succès","Grâce à cette victoire","Avec ces deux points de plus"]).replace("deux points de plus","trois points"):res==="N"?"Avec ce nul":pick(["Malgré cette défaite","Après ce revers"]);
+  let pos;
+  if(r.rA===1){ const g=r.pA-R[1].pA; pos=r.rB===1?`${N} garde la tête avec ${ptsE(r.pA)}`:`${N} prend la tête avec ${ptsE(r.pA)}`; pos+=g?`, ${ptsE(g)} devant ${proseName(R[1].club)}`:`, à égalité avec ${proseName(R[1].club)}`; }
+  else { const g=L.pA-r.pA, mv=r.rB&&r.rB!==r.rA?(r.rA<r.rB?`remonte au ${ordD(r.rA)} rang`:`recule au ${ordD(r.rA)} rang`):`reste ${ordD(r.rA)}`;
+    pos=`${N} ${mv} (${ptsE(r.pA)})${g?`, à ${ptsE(g)} du leader ${proseName(L.club)}`:`, à égalité de points avec le leader ${proseName(L.club)}`}`; }
+  out.push(`${quoi}, ${pos.charAt(0).toLowerCase()+pos.slice(1)}.`.replace(/^(.)/,x=>x.toUpperCase()).replace(", "+N.charAt(0).toLowerCase(),", "+N.charAt(0)));
+  // projection : le titre pour le haut du tableau, le podium sinon
+  if(r.t1A!=null&&r.t1B!=null){ const top=r.rA<=3||r.t1A>=0.05, a=top?r.t1A:r.t3A, b=top?r.t1B:r.t3B, quoi2=top?"de titre":"de podium";
+    if(a!=null&&b!=null&&Math.abs(a-b)>=0.04) out.push(pick([`Ses chances ${quoi2} passent de ${pctE(b)} à ${pctE(a)} selon la projection.`,`Selon la projection, ses chances ${quoi2} ${a>b?"montent":"tombent"} à ${pctE(a)} (${pctE(b)} avant le match).`]));
+    else if(a!=null&&top&&a>=0.5) out.push(`La projection lui donne ${pctE(a)} de chances de finir ${F?"première":"premier"}.`); }
+  // records de la saison pour cette équipe (au moins trois matchs avant)
+  const prev=(D.evo?D.evo.games:[]).filter(g=>g.club===c&&g.j<m.j), g0=(D.evo?D.evo.games:[]).find(g=>g.club===c&&g.j===m.j);
+  if(g0&&prev.length>=3){
+    if(g0.bp>Math.max(...prev.map(g=>g.bp))) out.push(pick([`Avec ${g0.bp} buts, ${N} signe son total le plus élevé de la saison.`,`Jamais ${N} n'avait autant marqué cette saison (${g0.bp} buts).`]));
+    else if(res==="V"&&g0.bp-g0.bc>Math.max(0,...prev.map(g=>g.bp-g.bc))) out.push(`C'est la plus large victoire ${deE(N)} cette saison (+${g0.bp-g0.bc}).`);
+    else if(g0.bc<Math.min(...prev.map(g=>g.bc))) out.push(`${N} n'avait jamais encaissé aussi peu de buts cette saison (${g0.bc}).`);
+    else { const moy=prev.reduce((s,g)=>s+g.bp,0)/prev.length; if(g0.bp-moy>=8) out.push(`${N} a marqué ${Math.round(g0.bp-moy)} buts de plus que sa moyenne de la saison.`); } }
+  return out.join(" ");
+}
 function debriefHTML(m){
   const d=debrief(m); if(!d||(!d.paras.length&&!d.key.length)) return "";
   const kl="";
@@ -2121,6 +2291,7 @@ function ficheHTML(name,kind){
     ${!F.length&&!W.length?`<p class="note" style="margin:6px 0 0">Pas de point saillant : équipe dans la moyenne de la poule sur toutes les statistiques.</p>`:""}</div>`;
 }
 // section repliée par défaut : on touche le titre pour l'ouvrir
+const foldH2=(html,resume="",titre)=>{ const x=html.match(/^\s*<h2>([\s\S]*?)<\/h2>([\s\S]*)$/); return x?fold(titre||x[1],x[2],resume):html; };   // bloc « <h2>titre</h2>contenu » replié
 const fold=(t,body,resume="",tip="")=>`<details class="fold"><summary><h2>${t}${tip}</h2>${resume?`<span class="fs">${resume}</span>`:""}</summary>${body}</details>`;
 function fichesHTML(m){
   const mine=m.home===MY_TEAM||m.away===MY_TEAM;
