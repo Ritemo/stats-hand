@@ -257,6 +257,9 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .cc-rk{width:22px;text-align:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.cc-nm{flex:1;min-width:0}.cc-nm small{display:block;color:var(--muted);font-size:12.5px}.cc-pt{font-size:19px;font-variant-numeric:tabular-nums}
 .cc-rg ul{padding-left:18px;margin:6px 0 0}.cc-rg li{margin:6px 0;line-height:1.45}
 .cc-bm>button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:inherit;display:grid;place-items:center;padding:0}.cc-bm>button svg{width:18px;height:18px}
+.arb-moy{color:var(--muted);font-size:14.5px;margin:0 0 12px;line-height:1.45}.arb-moy b{color:var(--ink)}
+.arb-h h2{margin:4px 0 4px}.arb-h p{color:var(--muted);margin:0 0 12px;line-height:1.45}
+.arb-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.arb-t>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.arb-t b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.arb-t small{display:block;font-size:12px;color:var(--muted);line-height:1.25}
 .art-h{margin:16px 0 2px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .ss-une span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.ss-une b{font-size:15.5px}
 .ss button:active,.ss-une:active{transform:scale(.97)}
@@ -743,7 +746,7 @@ function pEquipes(){
     ${noteTip(`Touchez un club pour voir son classement, son calendrier, ses records et ses ${G_("joueurs","joueuses")}.`)}${stamp()}</main>`;
 }
 const viewSeg=(opts,cur)=>`<div class="seg" role="group">${opts.map(([p,l])=>`<button data-go="${p}" data-rep aria-pressed="${p===cur}">${l}</button>`).join("")}</div>`;
-const SEG_CLASS=[["general","Classement"],["classement","Stats des clubs"]], SEG_JOUEURS=[["buteurs",G_("Buteurs","Buteuses")],["gardiens",G_("Gardiens","Gardiennes")],["notes","Notes"]];
+const SEG_CLASS=[["general","Classement"],["classement","Stats des clubs"],["arbitres","Arbitres"]], SEG_JOUEURS=[["buteurs",G_("Buteurs","Buteuses")],["gardiens",G_("Gardiens","Gardiennes")],["notes","Notes"]];
 const METRICS={
   marques:{l:"Attaque",get:c=>c.marques,desc:true,show:c=>c.marques,sub:c=>`${c.marques} buts marqués`},
   encaisses:{l:"Défense",get:c=>c.encaisses,desc:false,show:c=>c.encaisses,sub:c=>`${c.encaisses} buts encaissés`},
@@ -847,10 +850,10 @@ function render(){
   if(!D){ document.getElementById("tabbar").innerHTML=""; app.innerHTML=`<header class="top">${IC.court}<div class="bar-top"><div class="t"><div class="page-title">Stats Hand</div></div>${refreshBtn}</div></header>
     <main>${loading?`<div class="empty">Chargement des stats…</div>`:`<div class="error"><b>Impossible de charger les stats</b>Vérifie ta connexion internet, puis appuie sur le bouton d'actualisation.</div>`}</main>`; return; }
   const {page,arg,arg2}=route();
-  try{ app.innerHTML=({home:pHome,classement:pClassement,buteurs:pButeurs,gardiens:pGardiens,club:()=>pClub(arg),general:pGeneral,journees:()=>pJournees(arg),duel:()=>pDuel(arg,arg2),equipes:pEquipes,une:()=>pUne(arg),projection:pProjection,notes:pNotes,coupe:()=>pCoupe(arg),concours:pConcours}[page]||pHome)(); }
+  try{ app.innerHTML=({home:pHome,classement:pClassement,buteurs:pButeurs,gardiens:pGardiens,club:()=>pClub(arg),general:pGeneral,journees:()=>pJournees(arg),duel:()=>pDuel(arg,arg2),equipes:pEquipes,une:()=>pUne(arg),projection:pProjection,notes:pNotes,coupe:()=>pCoupe(arg),concours:pConcours,arbitres:()=>pArbitres(arg)}[page]||pHome)(); }
   catch(err){ console.error(err);      // une page qui plante ne doit pas bloquer l'appli : message clair, les autres onglets restent utilisables
     app.innerHTML=`<header class="top">${IC.court}<div class="bar-top"><div class="t"><div class="page-title">Oups</div></div>${refreshBtn}</div></header><main><div class="error"><b>Cette page n'a pas pu s'afficher</b>Les autres onglets fonctionnent. Envoie une capture de cet écran à la personne qui gère l'appli.<br><small>${esc(String(err&&err.message||err))}</small></div></main>`; }
-  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees",concours:"home"}[page]||"home";
+  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees",concours:"home",arbitres:"general"}[page]||"home";
   const tabs=[["home","Accueil",IC.home],...(D.cal.some(m=>m.res)?[["une","À la une",IC.news]]:[]),...(D.cal.length?[["journees","Calendrier",IC.cal]]:[]),[D.standings.length?"general":"classement","Classement",IC.trophy],["buteurs",G_("Joueurs","Joueuses"),IC.ball],["equipes","Équipes",IC.teams]];
   const dot=p=>p==="une"&&uneJs().some(uneNew)?'<i class="tb-dot"></i>':"";
   document.getElementById("tabbar").innerHTML=`<div class="in${tabs.length>5?" t6":""}">${tabs.map(([p,l,ic])=>`<button data-go="${p==="home"?"":p}" data-tab ${(p===tab||(tab==="general"&&p==="classement"))?'aria-current="page"':""}>${ic}${dot(p)}<span>${l}</span></button>`).join("")}</div>`;
@@ -1089,6 +1092,7 @@ function pDuel(js,hs){
   if(r){
     const col2=n=>{const s=scorers(n,j);return `<div class="list mini">${s.length?s.map(x=>`<div class="mini-row"><span>${esc(pName(x.name))}</span><b>${x.b}${x.t?`<small class="tr"> / ${x.t}</small>`:""}</b></div>`).join(""):`<div class="mini-row"><span>Pas de détail</span></div>`}</div>`;};
     // match joué : notes et buteurs d'abord ; courbe du score et avant-match repliés (résumé visible sans déplier)
+    if((m.info.arb||[]).length) h+=`<p class="arb-moy">Arbitrage : ${m.info.arb.map(n=>`<button class="cc-lien" data-go="arbitres/${slug(n)}">${esc(nmFull(n))}</button>`).join(" et ")}</p>`;
     try{ h+=notesMatchHTML(m); }catch(e){}
     h+=`<h2>${G_("Buteurs","Buteuses")} du match${tipI("Buts, puis tirs tentés (quand la feuille de match les donne).")}</h2><div class="two">${col2(m.home)}${col2(m.away)}</div>`;
     try{ h+=gardiensMatchHTML(m); }catch(e){}
@@ -2032,7 +2036,7 @@ function buildMatchs(raw,names,cal){
     I.ex=(o["exclusions"]||"").split(" ").filter(Boolean).map(x=>[+x.slice(2),x[0]==="D"?"h":"a"]).filter(x=>!isNaN(x[0]));
     I.sh=(o["tirs"]||"").split("|").filter(Boolean).map(x=>{const r=x.slice(2),i=r.lastIndexOf("="),v=r.slice(i+1).split("/");return {club:side(x[0]),nom:r.slice(0,i),a:+v[0]||0,h:+v[1]||0};});
     I.v2=(o["v"]||"")!=="";
-    I.ev=evParse(o["evts"]); I.fdm=(o["fdm"]||"").trim();
+    I.ev=evParse(o["evts"]); I.fdm=(o["fdm"]||"").trim(); I.arb=(o["arbitres"]||"").split("/").map(x=>x.trim()).filter(Boolean);
     m.info=I;
   });
   return ok;
@@ -2788,6 +2792,47 @@ document.addEventListener("click",e=>{
   if(t.closest("[data-pr-s],[data-pr-b],[data-pr-ok],[data-pr-edit]")){ if(pronoClick(t)) { e.preventDefault(); } return; }
   const lg=t.closest(".top .logo, .brand .logo"); if(lg&&!calme()){ lg.classList.remove("spin"); void lg.offsetWidth; lg.classList.add("spin"); }
 });
+
+/* ============ ARBITRES : qui sanctionne le plus (exclusions 2 min, cartons rouges, d'après les feuilles de match) ============ */
+let ARB=null;
+function arbStats(){
+  if(ARB&&ARB.at===D.at) return ARB;
+  const by={}, ms=D.cal.filter(m=>m.res&&m.info&&(m.info.arb||[]).length&&m.info.ev&&m.info.ev.length);
+  ms.forEach(m=>{ const I=m.info, ex=I.ex||[], eh=ex.filter(x=>x[1]==="h").length, ea=ex.length-eh, red=(I.red||[]).length, p7=I.ev.filter(e=>e.c==="P").length;
+    I.arb.forEach(n=>{ const k=slug(n), a=by[k]||(by[k]={k,name:n,ms:[],excl:0,eh:0,ea:0,red:0,p7:0});
+      a.ms.push(m); a.excl+=ex.length; a.eh+=eh; a.ea+=ea; a.red+=red; a.p7+=p7; }); });
+  const L=Object.values(by); L.forEach(a=>{ a.n=a.ms.length; a.pm=a.excl/a.n; a.rpm=a.red/a.n; a.p7m=a.p7/a.n; });
+  const tot=ms.length, moy=tot?ms.reduce((s,m)=>s+(m.info.ex||[]).length,0)/tot:0, moy7=tot?ms.reduce((s,m)=>s+m.info.ev.filter(e=>e.c==="P").length,0)/tot:0;
+  return ARB={at:D.at,L,moy,moy7,tot};
+}
+function pArbitres(k){
+  const A=arbStats();
+  let h=pageHead(k?"Arbitre":"Classement",!!k)+"<main>";
+  if(!k){
+    h+=(D.standings.length?viewSeg(SEG_CLASS,"arbitres"):"");
+    if(!A.L.length) return h+`<div class="empty">Les noms des arbitres arrivent avec les prochaines feuilles de match lues par le robot.</div></main>`;
+    const ok=A.L.filter(a=>a.n>=2).sort((a,b)=>b.pm-a.pm||b.rpm-a.rpm), peu=A.L.filter(a=>a.n<2).sort((a,b)=>b.pm-a.pm);
+    const row=(a,i)=>{ const w=Math.max(4,Math.min(100,a.pm/Math.max(1,...A.L.map(x=>x.pm))*100));
+      return `<button class="row arb-r" data-go="arbitres/${a.k}">${i!=null?`<span class="rank ${i===0?"p1":""}">${i+1}</span>`:""}<span class="who"><span class="n">${esc(nmFull(a.name))}</span><span class="c">${plurE(a.n,"match")}${a.red?`, ${plurE(a.red,"carton rouge","cartons rouges")}`:""}</span><span class="meter"><i style="width:${Math.round(w)}%"></i></span></span><span class="val"><span class="num">${fmt1(a.pm)}</span><span class="s">2 min / match</span></span></button>`; };
+    h+=`<p class="arb-moy">En moyenne dans la poule : <b>${fmt1(A.moy)}</b> exclusions de 2 min par match (${plurE(A.tot,"match")} avec arbitre connu).</p>`;
+    h+=`<div class="list">${ok.map(row).join("")}</div>`;
+    if(peu.length) h+=`<h2>Un seul match arbitré</h2><div class="list">${peu.map(a=>row(a,null)).join("")}</div>`;
+    h+=noteTip("Comptés sur les feuilles de match : exclusions de 2 minutes (les deux équipes) et cartons rouges, rapportés au nombre de matchs arbitrés. Quand deux arbitres officient ensemble, le match compte pour chacun. Classés à partir de 2 matchs.");
+    return h+stamp()+"</main>";
+  }
+  const a=A.L.find(x=>x.k===k); if(!a) return h+`<div class="empty">Arbitre introuvable.</div></main>`;
+  const ecart=a.pm-A.moy, nous=a.ms.filter(m=>m.home===MY_TEAM||m.away===MY_TEAM);
+  const t=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+  h+=`<div class="arb-h"><h2>${esc(nmFull(a.name))}</h2><p>${plurE(a.n,"match arbitré","matchs arbitrés")} cette saison${a.n>=2?`, ${Math.abs(ecart)<0.5?"dans la moyenne de la poule":ecart>0?`plus sévère que la moyenne (+${fmt1(ecart)} exclusion${ecart>=1.5?"s":""} par match)`:`plus clément que la moyenne (${fmt1(ecart)} par match)`}`:""}.</p></div>`;
+  h+=`<div class="arb-t">${t(fmt1(a.pm),"2 min par match")}${t(fmt1(A.moy),"moyenne de la poule")}${t(a.red,a.red>1?"cartons rouges":"carton rouge")}</div>`;
+  h+=`<div class="arb-t">${t(a.eh,"2 min à l'équipe qui reçoit")}${t(a.ea,"2 min aux visiteurs")}${t(fmt1(a.p7m),"7 m marqués / match")}</div>`;
+  if(nous.length){ const nb=nous.reduce((s,m)=>s+(m.info.ex||[]).filter(x=>x[1]===(m.home===MY_TEAM?"h":"a")).length,0), eux=nous.reduce((s,m)=>s+(m.info.ex||[]).filter(x=>x[1]!==(m.home===MY_TEAM?"h":"a")).length,0);
+    const v=nous.filter(m=>{const s=m.home===MY_TEAM?"h":"a";return s==="h"?m.res.h>m.res.a:m.res.a>m.res.h;}).length;
+    h+=`<p class="arb-moy">Avec ${esc(shortClub(MY_TEAM))} : ${plurE(nous.length,"match")}, ${plurE(v,"victoire")}, ${nb} exclusion${nb>1?"s":""} pour nous et ${eux} pour l'adversaire.</p>`; }
+  h+=`<h2>Ses matchs</h2><div class="list">${[...a.ms].sort((x,y)=>y.j-x.j).map(m=>{ const ex=m.info.ex||[], eh=ex.filter(x=>x[1]==="h").length, ea=ex.length-eh, rd=(m.info.red||[]).length;
+    return `<button class="row arb-m${m.home===MY_TEAM||m.away===MY_TEAM?" mine":""}" data-go="duel/${m.j}/${slug(m.home)}"><span class="rank">J${m.j}</span><span class="who"><span class="n">${esc(shortClub(m.home))} ${m.res.h}-${m.res.a} ${esc(shortClub(m.away))}</span><span class="c">2 min : ${eh} - ${ea}${rd?`, ${plurE(rd,"carton rouge","cartons rouges")}`:""}${m.info.arb.length>1?`, avec ${esc(m.info.arb.filter(n=>slug(n)!==k).map(nmFull).join(", "))}`:""}</span></span><span class="val"><span class="num">${ex.length}</span><span class="s">2 min</span></span></button>`; }).join("")}</div>`;
+  return h+stamp()+"</main>";
+}
 
 /* ============ CONCOURS DE PRONOS : plusieurs joueurs, paris sauvegardés en ligne ============
    Les paris sont stockés par un petit script Google gratuit (concours/Code.gs ; son adresse va dans config.js : concoursUrl).

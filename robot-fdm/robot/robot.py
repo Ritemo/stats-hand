@@ -13,7 +13,7 @@ Notifications (service gratuit ntfy.sh), deux abonnements possibles dans la conf
 """
 import os, sys, re, json, html, time, datetime, unicodedata, difflib
 import requests
-from fdm import parse_fdm, controles, parse_deroule, parse_events, analyse_events, stats_equipes, evenements
+from fdm import parse_fdm, controles, parse_deroule, parse_events, analyse_events, stats_equipes, evenements, arbitres
 
 UA = {"User-Agent": "Mozilla/5.0 (stats PRHB, import hebdomadaire)"}
 ROW_P = 7                       # première ligne joueur ; les autres lignes (fin des joueurs, gardiens, score adverse)
@@ -22,8 +22,8 @@ ROW_HEAD = 5                    # en-têtes « J1 vs ... »
 PLACEHOLDER = "non detaille"
 LIC_TAB, LOG_TAB, CTRL_TAB, MATCH_TAB = "_Licences", "_Robot_Journal", "_Import_Controle", "_Matchs"
 MATCH_HEAD = ["J", "Domicile", "Extérieur", "Date", "Salle", "Adresse", "Lat", "Lng", "Equipement",
-              "MT dom", "MT ext", "Deroule", "Buts 7m", "Rouges", "FDM", "Mise a jour", "Exclusions", "Tirs", "V", "Evts"]
-MATCH_V = "5"   # version du contenu de _Matchs : une ligne d'une version antérieure est relue
+              "MT dom", "MT ext", "Deroule", "Buts 7m", "Rouges", "FDM", "Mise a jour", "Exclusions", "Tirs", "V", "Evts", "Arbitres"]
+MATCH_V = "6"   # version du contenu de _Matchs : une ligne d'une version antérieure est relue
 
 
 def norm(s):
@@ -726,6 +726,8 @@ def maj_matchs(book, cfg, matchs, pdf_cache, now, journal):
                 if data:
                     try:
                         f = parse_fdm(data); ev = parse_deroule(data)
+                        try: d["Arbitres"] = " / ".join(arbitres(data))      # juges arbitres : écran « Arbitres » de l'appli
+                        except Exception: pass
                         if sum(p["buts"] for t in f["equipes"] for p in t["joueurs"]) == 0 and sum(f["score"] or (0, 0)) > 0:
                             evs = parse_events(data); tq = stats_equipes(evs)      # feuille non détaillée : le déroulé est par équipe
                             if ev and (tq[0]["buts"], tq[1]["buts"]) == tuple(f["score"]):

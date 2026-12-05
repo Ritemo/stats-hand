@@ -112,6 +112,9 @@ Les matchs de coupe de Rioz (Coupe de France régionale, etc.) sont rangés à p
 - Le robot trouve seul les coupes où le club est engagé (réglages `coupe_club`, numéro du club sur le site de la fédération, et `coupe_genre` dans les fichiers `config_*.json`). Il fait une recherche complète au plus toutes les 12 heures et, entre deux, ne relit que les matchs de Rioz en cours. Une notification part au résultat.
 - L'appli lit l'onglet grâce à son numéro `gid.coupes` dans `config.js` (le robot l'écrit dans son journal GitHub : « onglet _Coupes : ... gid ... »). Sans ce numéro, l'écran Coupe n'apparaît pas.
 
+### Arbitres (Classement > Arbitres)
+Le robot relève sur chaque feuille de match le nom des juges arbitres (colonne « Arbitres » de l'onglet `_Matchs`). L'appli en tire un classement des arbitres qui sanctionnent le plus : exclusions de 2 minutes par match (les deux équipes), comparées à la moyenne de la poule, et cartons rouges. Classés à partir de 2 matchs ; quand deux arbitres officient ensemble, le match compte pour chacun. Chaque arbitre a sa page de détail (2 min à l'équipe qui reçoit ou aux visiteurs, 7 m marqués par match, bilan avec Rioz, liste de ses matchs), et son nom est cliquable sur la page d'un match.
+
 ### Concours de pronostics (écran « Concours »)
 Un concours entre amis, accessible depuis l'accueil. Chaque joueur a **5 crédits par journée** à répartir librement sur les matchs : résultat (1, N, 2), double chance (1 ou nul, pas de nul, nul ou 2), total de buts (plus ou moins) et handicap. Un pari gagné rapporte **mise × cote** en points ; le classement se met à jour tout seul avec les résultats. Les cotes viennent du modèle de l'appli (sans marge). Les paris se ferment au coup d'envoi ; ceux des autres deviennent visibles à ce moment-là.
 - Chaque joueur choisit un nom et un code à 4 chiffres (le code protège son nom et sert à se reconnecter sur un autre téléphone).

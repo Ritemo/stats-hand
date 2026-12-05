@@ -207,3 +207,13 @@ def evenements(fdm, events, sans_nom=()):
         if s in sans_nom: n = ""
         out.append(f"{t}:{c}:{'DE'[s]}:{n.replace('|', ' ').replace(':', ' ')}")
     return "|".join(out)
+
+
+ARBITRE = re.compile(r"Juge arbitre [12][^\S\n]+([^\d\n]+?)[^\S\n]+\d{13}")      # même ligne : sinon on attrape le tuteur de table
+
+
+def arbitres(data):
+    """Noms des juges arbitres (1 ou 2) inscrits sur la première page de la feuille de match."""
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        txt = pdf.pages[0].extract_text() or ""
+    return [clean_name(n) for n in ARBITRE.findall(txt)]
