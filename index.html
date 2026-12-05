@@ -233,6 +233,30 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .ss{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-10px 0 10px}.ss button{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 4px;min-height:58px;text-align:center;color:inherit;font:inherit;transition:transform 160ms var(--ease-out)}
 .ss b{display:block;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.ss small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ss-une{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 22px;color:inherit;font:inherit;transition:transform 160ms var(--ease-out)}
+.cc-me{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:-6px 0 10px}.cc-lien{background:none;border:0;color:var(--orange);font:inherit;font-weight:600;padding:8px 4px;min-height:44px}
+.cc-in input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px}
+.cc-btn{display:block;width:100%;margin-top:10px;min-height:48px;border:0;border-radius:12px;background:var(--orange);color:#fff;font:inherit;font-weight:700;font-size:16px;transition:transform 160ms var(--ease-out)}.cc-btn:active{transform:scale(.97)}.cc-btn[disabled]{opacity:.6}
+.cc-err{color:#c0392b;font-size:14px;margin:6px 0}.cc-ok{color:#1e8449;font-size:14px;margin:4px 0 10px}.cc-vide{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.cc-cr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+.cc-cr i{display:flex;gap:5px}.cc-cr i b{width:12px;height:12px;border-radius:50%;border:2px solid var(--orange)}.cc-cr i b.on{background:var(--orange)}
+.cc-m{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}.cc-m.mine{border-color:var(--orange)}
+.cc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.cc-h small{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-k{margin-top:8px}.cc-k>span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.cc-k>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.cc-k button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;transition:transform 160ms var(--ease-out)}
+.cc-k button span{font-size:12.5px;line-height:1.2;text-align:center}.cc-k button b{font-size:15px;font-variant-numeric:tabular-nums}
+.cc-k button:active{transform:scale(.97)}.cc-k button[aria-pressed="true"]{border-color:var(--orange);background:var(--orange);color:#fff}
+.cc-p{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.cc-p>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;min-height:36px}
+.cc-p small{color:var(--muted);font-variant-numeric:tabular-nums}.cc-p em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.cc-p .ok em{color:#1e8449}.cc-p .ko em{color:var(--muted)}
+.cc-bar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:10;max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);animation:ccUp 220ms var(--ease-out)}
+@keyframes ccUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cc-bar{animation:none}}
+.cc-bt{display:flex;align-items:center;gap:8px;font-size:14px}.cc-bt span{flex:1}.cc-bt b{font-size:17px;font-variant-numeric:tabular-nums}.cc-x{border:0;background:none;color:var(--muted);font-size:24px;min-width:44px;min-height:44px}
+.cc-bm{display:flex;align-items:center;gap:10px;margin-top:6px}.cc-bm small{margin-left:auto;color:var(--muted)}.cc-bm small b{color:inherit;font-variant-numeric:tabular-nums}
+.cc-r{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}.cc-r:last-child{border:0}.cc-r.moi{background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.cc-rk{width:22px;text-align:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.cc-nm{flex:1;min-width:0}.cc-nm small{display:block;color:var(--muted);font-size:12.5px}.cc-pt{font-size:19px;font-variant-numeric:tabular-nums}
+.cc-rg ul{padding-left:18px;margin:6px 0 0}.cc-rg li{margin:6px 0;line-height:1.45}
+.cc-bm>button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:inherit;display:grid;place-items:center;padding:0}.cc-bm>button svg{width:18px;height:18px}
 .art-h{margin:16px 0 2px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .ss-une span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.ss-une b{font-size:15.5px}
 .ss button:active,.ss-une:active{transform:scale(.97)}
@@ -705,7 +729,7 @@ function pHome(){
   return `<header class="top slim">${IC.court}<div class="bar-top">
       <div class="brand">${logoHTML(MY_TEAM,40)}<span><b>${APP.marque[0]} <em>${APP.marque[1]}</em></b><small>${APP.marque[2]}</small></span></div>${refreshBtn}</div></header>
   <main>
-    ${nc}${(()=>{ try{ return saisonCard(); }catch(e){ return ""; } })()}${(()=>{ try{ return pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
+    ${nc}${(()=>{ try{ return saisonCard()+concoursCard(); }catch(e){ return ""; } })()}${(()=>{ try{ return pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
     ${!nc&&!ld?`<div class="empty">Ajoute l'onglet Calendrier au fichier pour voir le prochain match et les derniers résultats.</div>`:""}
     <button class="more ntfy-b" data-notif>${IC.bell}Être prévenu des résultats</button>
     ${stamp()}
@@ -823,10 +847,10 @@ function render(){
   if(!D){ document.getElementById("tabbar").innerHTML=""; app.innerHTML=`<header class="top">${IC.court}<div class="bar-top"><div class="t"><div class="page-title">Stats Hand</div></div>${refreshBtn}</div></header>
     <main>${loading?`<div class="empty">Chargement des stats…</div>`:`<div class="error"><b>Impossible de charger les stats</b>Vérifie ta connexion internet, puis appuie sur le bouton d'actualisation.</div>`}</main>`; return; }
   const {page,arg,arg2}=route();
-  try{ app.innerHTML=({home:pHome,classement:pClassement,buteurs:pButeurs,gardiens:pGardiens,club:()=>pClub(arg),general:pGeneral,journees:()=>pJournees(arg),duel:()=>pDuel(arg,arg2),equipes:pEquipes,une:()=>pUne(arg),projection:pProjection,notes:pNotes,coupe:()=>pCoupe(arg)}[page]||pHome)(); }
+  try{ app.innerHTML=({home:pHome,classement:pClassement,buteurs:pButeurs,gardiens:pGardiens,club:()=>pClub(arg),general:pGeneral,journees:()=>pJournees(arg),duel:()=>pDuel(arg,arg2),equipes:pEquipes,une:()=>pUne(arg),projection:pProjection,notes:pNotes,coupe:()=>pCoupe(arg),concours:pConcours}[page]||pHome)(); }
   catch(err){ console.error(err);      // une page qui plante ne doit pas bloquer l'appli : message clair, les autres onglets restent utilisables
     app.innerHTML=`<header class="top">${IC.court}<div class="bar-top"><div class="t"><div class="page-title">Oups</div></div>${refreshBtn}</div></header><main><div class="error"><b>Cette page n'a pas pu s'afficher</b>Les autres onglets fonctionnent. Envoie une capture de cet écran à la personne qui gère l'appli.<br><small>${esc(String(err&&err.message||err))}</small></div></main>`; }
-  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees"}[page]||"home";
+  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees",concours:"home"}[page]||"home";
   const tabs=[["home","Accueil",IC.home],...(D.cal.some(m=>m.res)?[["une","À la une",IC.news]]:[]),...(D.cal.length?[["journees","Calendrier",IC.cal]]:[]),[D.standings.length?"general":"classement","Classement",IC.trophy],["buteurs",G_("Joueurs","Joueuses"),IC.ball],["equipes","Équipes",IC.teams]];
   const dot=p=>p==="une"&&uneJs().some(uneNew)?'<i class="tb-dot"></i>':"";
   document.getElementById("tabbar").innerHTML=`<div class="in${tabs.length>5?" t6":""}">${tabs.map(([p,l,ic])=>`<button data-go="${p==="home"?"":p}" data-tab ${(p===tab||(tab==="general"&&p==="classement"))?'aria-current="page"':""}>${ic}${dot(p)}<span>${l}</span></button>`).join("")}</div>`;
@@ -2764,6 +2788,174 @@ document.addEventListener("click",e=>{
   if(t.closest("[data-pr-s],[data-pr-b],[data-pr-ok],[data-pr-edit]")){ if(pronoClick(t)) { e.preventDefault(); } return; }
   const lg=t.closest(".top .logo, .brand .logo"); if(lg&&!calme()){ lg.classList.remove("spin"); void lg.offsetWidth; lg.classList.add("spin"); }
 });
+
+/* ============ CONCOURS DE PRONOS : plusieurs joueurs, paris sauvegardés en ligne ============
+   Les paris sont stockés par un petit script Google gratuit (concours/Code.gs ; son adresse va dans config.js : concoursUrl).
+   5 crédits par joueur et par journée, à répartir librement. Cotes = modèle de l'appli, sans marge du bookmaker.
+   Points = mise × cote de chaque pari gagné. Tout le classement est recalculé ici, à partir des résultats du championnat. */
+const CC={data:null,at:0,busy:false,err:"",sel:null,msg:"",envoi:false};
+const ccUrl=()=>APP.concoursUrl||"", ccMe=()=>LS_.get("concours",null);
+const fmtL=x=>String(x).replace(".",","), fmtC=x=>x.toFixed(2).replace(".",",");
+async function ccLoad(force){
+  if(!ccUrl()||CC.busy||(!force&&CC.data&&Date.now()-CC.at<60000)) return;
+  CC.busy=true;
+  try{ const d=await (await fetch(ccUrl()+"?app="+encodeURIComponent(APP.id)+"&t="+Date.now())).json(); if(d.ok){ CC.data=d; CC.at=Date.now(); CC.err=""; } else CC.err=d.erreur||"Erreur du concours."; }
+  catch(e){ CC.err="Impossible de joindre le concours (pas de réseau ?)."; }
+  CC.busy=false; if(route().page==="concours") render();
+}
+async function ccPost(q){
+  const r=await fetch(ccUrl(),{method:"POST",body:JSON.stringify({app:APP.id,...(ccMe()||{}),...q})});   // texte brut : pas de requête préalable bloquée par le navigateur
+  return r.json();
+}
+let SIGT={};
+function sigmaTot(){       // incertitude sur le total de buts, mesurée sur les matchs joués
+  if(SIGT.at===D.at) return SIGT.v;
+  const r=D.cal.filter(m=>m.res&&m.j>=2).map(m=>{ const p=scorePrevu(m); return p?(m.res.h+m.res.a)-(p.h+p.a):null; }).filter(x=>x!=null);
+  return (SIGT={at:D.at,v:Math.max(5,r.length>=8?Math.sqrt(r.reduce((a,x)=>a+x*x,0)/r.length):7)}).v;
+}
+const ccCote=p=>Math.min(25,Math.max(1.05,Math.round(100/Math.max(0.04,p))/100));
+const ccKey=m=>m.home+"|"+m.away, ccMatch=b=>D.cal.find(m=>m.j===b.j&&ccKey(m)===b.match);
+/* Les marchés d'un match : résultat, double chance, total de buts, handicap (lignes en ,5 : jamais d'égalité). */
+function ccMarches(m){
+  const o=oddsOf(m), M=modelBefore(m.j); if(!o||!M) return null;
+  const d=o.d, s=M.sigma, H=shortClub(m.home), A=shortClub(m.away), sp=scorePrevu(m), out=[
+    {k:"1N2",t:"Résultat",o:[["1",H,o.p1],["N","Nul",o.pn],["2",A,o.p2]]},
+    {k:"DC",t:"Double chance",o:[["1N",`${H} ou nul`,o.p1+o.pn],["12","Pas de nul",o.p1+o.p2],["N2",`Nul ou ${A}`,o.pn+o.p2]]}];
+  if(sp){ const T=sp.h+sp.a, L=Math.floor(T)+0.5, pp=1-Phi((L-T)/sigmaTot());
+    out.push({k:"BUTS",t:"Total de buts",o:[["+",`Plus de ${fmtL(L)}`,pp,L],["-",`Moins de ${fmtL(L)}`,1-pp,L]]}); }
+  const L2=Math.max(1.5,Math.floor(Math.abs(d))+0.5), lg=d>=0?-L2:L2, pH=1-Phi((-lg-d)/s);     // lg : handicap appliqué à l'équipe qui reçoit
+  out.push({k:"HAND",t:"Handicap",o:[["1",`${H} ${lg>0?"+":"−"}${fmtL(L2)}`,pH,lg],["2",`${A} ${lg>0?"−":"+"}${fmtL(L2)}`,1-pH,lg]]});
+  return out.map(x=>({...x,o:x.o.map(([c,l,p,ln])=>({c,l,p,ln:ln??null,cote:ccCote(p)}))}));
+}
+function ccIssue(b,m){       // true gagné, false perdu, null pas encore joué
+  if(!m||!m.res) return null; const df=m.res.h-m.res.a, t=m.res.h+m.res.a;
+  if(b.marche==="1N2") return b.choix==="1"?df>0:b.choix==="2"?df<0:df===0;
+  if(b.marche==="DC") return b.choix==="1N"?df>=0:b.choix==="N2"?df<=0:df!==0;
+  if(b.marche==="BUTS") return b.choix==="+"?t>b.ligne:t<b.ligne;
+  if(b.marche==="HAND") return b.choix==="1"?df+b.ligne>0:df+b.ligne<0;
+  return null;
+}
+const ccOuvert=m=>{ const k=kickoff(m); return !m.res&&k&&k.getTime()>Date.now(); };
+const ccValide=(b,m)=>{ const k=kickoff(m); return !k||b.pose<k.getTime()+60000; };    // un pari posé après le coup d'envoi ne compte pas
+function ccCoteOk(b,m){      // cote enregistrée, plafonnée à 10 % au-dessus de celle du modèle (pas de cote bricolée)
+  const mk=(ccMarches(m)||[]).find(x=>x.k===b.marche), o=mk&&mk.o.find(x=>x.c===b.choix&&(x.ln==null||x.ln===b.ligne));
+  return o?Math.min(b.cote,+(o.cote*1.1).toFixed(2)):b.cote;
+}
+function ccLabel(b,m){ const mk=m&&(ccMarches(m)||[]).find(x=>x.k===b.marche), o=mk&&mk.o.find(x=>x.c===b.choix);
+  if(b.marche==="BUTS") return `${b.choix==="+"?"Plus":"Moins"} de ${fmtL(b.ligne)} buts`;
+  if(b.marche==="HAND"&&m){ const H=shortClub(m.home), A=shortClub(m.away), L=fmtL(Math.abs(b.ligne)); return b.choix==="1"?`${H} ${b.ligne>0?"+":"−"}${L}`:`${A} ${b.ligne>0?"−":"+"}${L}`; }
+  return o?o.l:b.choix; }
+function ccScores(){
+  const S={}, z=n=>S[n.toLowerCase()]||(S[n.toLowerCase()]={nom:n,pts:0,mise:0,g:0,n:0,best:0,parJ:{}});
+  (CC.data.joueurs||[]).forEach(z);
+  CC.data.paris.forEach(b=>{ const m=ccMatch(b), s=z(b.nom); if(!m||!ccValide(b,m)) return; const r=ccIssue(b,m); if(r==null) return;
+    s.n++; s.mise+=b.mise; s.parJ[b.j]=s.parJ[b.j]||0;
+    if(r){ const g=Math.round(b.mise*ccCoteOk(b,m)*100)/100; s.pts+=g; s.g++; s.best=Math.max(s.best,g); s.parJ[b.j]+=g; } });
+  return Object.values(S).sort((a,b)=>b.pts-a.pts||b.g-a.g||a.nom.localeCompare(b.nom));
+}
+const ccJours=()=>[...new Set(D.cal.filter(ccOuvert).map(m=>m.j))].sort((a,b)=>a-b).slice(0,2);
+const ccMesParis=j=>{ const me=ccMe(); return me&&CC.data?CC.data.paris.filter(b=>b.j===j&&b.nom.toLowerCase()===me.nom.toLowerCase()):[]; };
+const ccCredits=()=>(CC.data&&CC.data.credits)||5;
+/* Accueil : accès au concours */
+function concoursCard(){
+  if(!ccUrl()) return ""; const J=ccJours()[0], me=ccMe();
+  const reste=J&&me&&CC.data?ccCredits()-ccMesParis(J).reduce((s,b)=>s+b.mise,0):null;
+  return `<button class="ss-une" data-go="concours"><span>Concours de pronos</span><b>${J?(reste!=null?(reste?`Journée ${J} : ${plurE(reste,"crédit")} à placer`:`Journée ${J} : tous tes crédits sont placés`):`Journée ${J} : les paris sont ouverts`):"Voir le classement"}</b></button>`;
+}
+function pConcours(){
+  let h=pageHead("Concours");
+  if(!ccUrl()) return h+`<main><div class="empty">Le concours n'est pas encore branché : il manque l'adresse du script Google dans config.js (voir le README).</div></main>`;
+  ccLoad(); const me=ccMe(); ui.cc=ui.cc||"parier";
+  h+=`<main>`;
+  if(!me) return h+`<div class="card cc-in"><h3>Rejoindre le concours</h3><p>Choisis un nom (celui que verront les autres) et un code à 4 chiffres : il protège ton nom, et sert à te reconnecter sur un autre téléphone.</p>
+    <input id="cc-nom" maxlength="24" autocomplete="nickname" placeholder="Ton nom" value="${esc(ui.ccNom||"")}"><input id="cc-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Code à 4 chiffres" autocomplete="off">
+    ${CC.msg?`<p class="cc-err">${esc(CC.msg)}</p>`:""}<button class="cc-btn" data-cc-join ${CC.envoi?"disabled":""}>${CC.envoi?"Un instant…":"C'est parti"}</button></div>${ccRegles()}</main>`;
+  h+=`<div class="cc-me">Tu joues sous le nom <b>${esc(me.nom)}</b> <button class="cc-lien" data-cc-out>Changer</button></div>`;
+  h+=seg("cc",[["parier","Parier"],["classement","Classement"],["regles","Règles"]]);
+  if(CC.err) h+=`<div class="empty">${esc(CC.err)}</div>`;
+  else if(!CC.data) h+=`<div class="empty">Chargement du concours…</div>`;
+  else if(ui.cc==="classement") h+=ccClassement();
+  else if(ui.cc==="regles") h+=ccRegles();
+  else h+=ccParier();
+  return h+stamp()+(CC.sel?`<div style="height:210px"></div>`:"")+`</main>`+ccBarre();   // place pour le bandeau du pari en cours
+}
+function ccParier(){
+  const Js=ccJours(); let j=+ui.ccj||Js[0]; if(!Js.includes(j)) j=Js[0];
+  const last=Math.max(0,...CC.data.paris.map(b=>b.j).filter(x=>!Js.includes(x)));
+  let h="";
+  if(!j) return `<div class="empty">Pas de journée ouverte aux paris pour l'instant.</div>`+(last?ccJournee(last):"");
+  if(Js.length>1) h+=`<div class="chips">${Js.map(x=>`<button class="chip" data-seg="ccj" data-v="${x}" aria-pressed="${x===j}">Journée ${x}</button>`).join("")}</div>`;
+  const mise=ccMesParis(j).reduce((s,b)=>s+b.mise,0), C=ccCredits(), reste=C-mise;
+  h+=`<div class="cc-cr"><span>${reste?`${plurE(reste,"crédit")} à placer sur la journée ${j}`:`Tes ${C} crédits sont placés`}</span><i>${Array.from({length:C},(_,i)=>`<b class="${i<mise?"on":""}"></b>`).join("")}</i></div>`;
+  if(CC.msg) h+=`<p class="cc-ok">${esc(CC.msg)}</p>`;
+  h+=ccJournee(j);
+  if(last&&last!==j) h+=`<h2>Journée ${last}</h2>`+ccJournee(last,true);
+  return h;
+}
+function ccJournee(j,court){
+  const ms=D.cal.filter(m=>m.j===j).sort((a,b)=>((kickoff(a)||0)-(kickoff(b)||0))||(a.home===MY_TEAM||a.away===MY_TEAM?-1:1));
+  return ms.map((m,i)=>{ const ouv=ccOuvert(m), tous=CC.data.paris.filter(b=>b.j===j&&b.match===ccKey(m)&&ccValide(b,m)), ko=kickoff(m), me=ccMe();
+    const miens=tous.filter(b=>me&&b.nom.toLowerCase()===me.nom.toLowerCase());
+    let c=`<div class="cc-m${m.home===MY_TEAM||m.away===MY_TEAM?" mine":""}"><div class="cc-h"><b>${esc(shortClub(m.home))} - ${esc(shortClub(m.away))}</b><small>${m.res?`${m.res.h}-${m.res.a}`:ko?fmtDay(ko):""}</small></div>`;
+    if(ouv&&!court){ const M=ccMarches(m)||[];
+      c+=M.map(x=>`<div class="cc-k"><span>${x.t}</span><div>${x.o.map(o=>{ const on=CC.sel&&CC.sel.match===ccKey(m)&&CC.sel.j===j&&CC.sel.marche===x.k&&CC.sel.choix===o.c;
+        return `<button data-cc-sel="${j}|${i}|${x.k}|${o.c}" aria-pressed="${!!on}"><span>${esc(o.l)}</span><b>${fmtC(o.cote)}</b></button>`; }).join("")}</div></div>`).join("");
+      if(miens.length) c+=`<div class="cc-p">${miens.map(b=>`<div><span>${esc(ccLabel(b,m))} <small>${b.mise} × ${fmtC(b.cote)}</small></span><button class="cc-lien" data-cc-ann="${esc(b.id)}">Annuler</button></div>`).join("")}</div>`;
+    } else {      // match commencé ou joué : les paris de tout le monde
+      c+=tous.length?`<div class="cc-p">${tous.map(b=>{ const r=ccIssue(b,m), g=r?Math.round(b.mise*ccCoteOk(b,m)*100)/100:0;
+        return `<div class="${r?"ok":r===false?"ko":""}"><span><b>${esc(b.nom)}</b> ${esc(ccLabel(b,m))} <small>${b.mise} × ${fmtC(b.cote)}</small></span><em>${r==null?"en cours":r?"+"+fmtC(g):"perdu"}</em></div>`; }).join("")}</div>`
+        :`<p class="cc-vide">${ouv?"":"Aucun pari sur ce match."}</p>`;
+    }
+    return c+`</div>`; }).join("");
+}
+function ccBarre(){
+  const s=CC.sel; if(!s||route().page!=="concours"||ui.cc!=="parier") return "";
+  const reste=ccCredits()-ccMesParis(s.j).reduce((a,b)=>a+b.mise,0); s.mise=Math.max(1,Math.min(s.mise||1,Math.max(1,reste)));
+  return `<div class="cc-bar" role="dialog" aria-label="Valider le pari"><div class="cc-bt"><span>${esc(s.label)}</span><b>${fmtC(s.cote)}</b><button class="cc-x" data-cc-x aria-label="Annuler la sélection">×</button></div>
+    ${reste<1?`<p class="cc-err">Plus de crédit sur cette journée : annule un pari pour en libérer.</p>`:`<div class="cc-bm"><button data-cc-mise="-1" aria-label="Un crédit de moins">${PR_MOINS}</button><span><b>${s.mise}</b> crédit${s.mise>1?"s":""}</span><button data-cc-mise="1" aria-label="Un crédit de plus">${PR_PLUS}</button>
+    <small>Gain possible : <b>${fmtC(s.mise*s.cote)}</b> pts</small></div>${CC.msg&&CC.msgErr?`<p class="cc-err">${esc(CC.msg)}</p>`:""}<button class="cc-btn" data-cc-ok ${CC.envoi?"disabled":""}>${CC.envoi?"Envoi…":"Valider le pari"}</button>`}</div>`;
+}
+function ccClassement(){
+  const S=ccScores(), me=ccMe(), joue=[...new Set(CC.data.paris.filter(b=>{const m=ccMatch(b);return m&&m.res;}).map(b=>b.j))].sort((a,b)=>b-a)[0];
+  if(!S.length) return `<div class="empty">Personne n'a encore joué : à toi de lancer le concours !</div>`;
+  return `<div class="list cc-cl">${S.map((s,i)=>`<div class="cc-r${me&&s.nom.toLowerCase()===me.nom.toLowerCase()?" moi":""}"><span class="cc-rk">${i+1}</span><span class="cc-nm"><b>${esc(s.nom)}</b><small>${s.g} gagné${s.g>1?"s":""} sur ${s.n}${s.best?`, meilleur coup ${fmtC(s.best)}`:""}${joue&&s.parJ[joue]!=null?`, J${joue} : ${fmtC(s.parJ[joue])}`:""}</small></span><b class="cc-pt">${fmtC(s.pts)}</b></div>`).join("")}</div>
+    ${noteTip("Points = mise × cote de chaque pari gagné. Un pari perdu ne rapporte rien. Les crédits non placés sont perdus.")}`;
+}
+function ccRegles(){
+  return `<div class="card cc-rg"><h3>Les règles</h3><ul>
+    <li>${ccCredits()} crédits par journée, à répartir comme tu veux entre les matchs et les types de paris. Les crédits non placés sont perdus.</li>
+    <li>Un pari gagné rapporte <b>mise × cote</b> en points. Un pari perdu ne rapporte rien.</li>
+    <li>Types de paris : résultat (1, N, 2), double chance (1 ou nul, pas de nul, nul ou 2), total de buts (plus ou moins) et handicap (l'équipe doit gagner avec un écart suffisant, ou perdre de peu).</li>
+    <li>Les cotes viennent du modèle de l'appli (sans marge de bookmaker) : plus un résultat est improbable, plus il rapporte.</li>
+    <li>Paris modifiables jusqu'au coup d'envoi. Les paris des autres sont visibles une fois le match commencé.</li></ul></div>`;
+}
+async function ccClick(t){
+  const sel=t.closest("[data-cc-sel]"), mi=t.closest("[data-cc-mise]");
+  if(sel){ const [j,i,k,c]=sel.dataset.ccSel.split("|"), ms=D.cal.filter(m=>m.j===+j).sort((a,b)=>((kickoff(a)||0)-(kickoff(b)||0))||(a.home===MY_TEAM||a.away===MY_TEAM?-1:1)), m=ms[+i];
+    const x=(ccMarches(m)||[]).find(q=>q.k===k), o=x&&x.o.find(q=>q.c===c); if(!o) return;
+    const same=CC.sel&&CC.sel.match===ccKey(m)&&CC.sel.marche===k&&CC.sel.choix===c&&CC.sel.j===+j;
+    CC.sel=same?null:{j:+j,match:ccKey(m),marche:k,choix:c,ligne:o.ln,cote:o.cote,mise:1,ko:kickoff(m).getTime(),label:`${shortClub(m.home)} - ${shortClub(m.away)} · ${x.t} : ${o.l}`};
+    CC.msg=""; render(); return; }
+  if(mi&&CC.sel){ CC.sel.mise+= +mi.dataset.ccMise; render(); return; }
+  if(t.closest("[data-cc-x]")){ CC.sel=null; CC.msg=""; render(); return; }
+  if(t.closest("[data-cc-out]")){ LS_.set("concours",null); CC.sel=null; CC.msg=""; render(); return; }
+  if(t.closest("[data-cc-join]")){ const nom=(document.getElementById("cc-nom").value||"").trim(), pin=document.getElementById("cc-pin").value||"";
+    ui.ccNom=nom; if(!nom||!/^\d{4}$/.test(pin)){ CC.msg="Il faut un nom et un code de 4 chiffres."; render(); return; }
+    CC.envoi=true; CC.msg=""; render();
+    try{ const r=await (await fetch(ccUrl(),{method:"POST",body:JSON.stringify({app:APP.id,action:"inscrire",nom,pin})})).json();
+      if(r.ok){ LS_.set("concours",{nom:r.nom,pin}); await ccLoad(true); } else CC.msg=r.erreur; }catch(e){ CC.msg="Pas de connexion : réessaie dans un instant."; }
+    CC.envoi=false; render(); return; }
+  if(t.closest("[data-cc-ok]")&&CC.sel&&!CC.envoi){ const s=CC.sel; CC.envoi=true; render();
+    try{ const r=await ccPost({action:"parier",j:s.j,match:s.match,marche:s.marche,choix:s.choix,ligne:s.ligne,cote:s.cote,mise:s.mise,ko:s.ko});
+      if(r.ok){ CC.sel=null; CC.msg="Pari enregistré."; CC.msgErr=false; await ccLoad(true); } else { CC.msg=r.erreur; CC.msgErr=true; } }
+    catch(e){ CC.msg="Pas de connexion : le pari n'est pas parti."; CC.msgErr=true; }
+    CC.envoi=false; render(); return; }
+  const an=t.closest("[data-cc-ann]"); if(an){ an.disabled=true;
+    try{ const r=await ccPost({action:"annuler",id:an.dataset.ccAnn}); CC.msg=r.ok?"Pari annulé, crédits libérés.":r.erreur; CC.msgErr=!r.ok; if(r.ok) await ccLoad(true); }
+    catch(e){ CC.msg="Pas de connexion."; CC.msgErr=true; }
+    render(); }
+}
+document.addEventListener("click",e=>{ const t=e.target; if(t.closest&&t.closest("[data-cc-sel],[data-cc-mise],[data-cc-x],[data-cc-out],[data-cc-join],[data-cc-ok],[data-cc-ann]")){ e.preventDefault(); ccClick(t); } });
 
 /* ============ ÉVÉNEMENTS ============ */
 document.addEventListener("click",e=>{

@@ -3,6 +3,7 @@
 // À déposer une fois ; il n'y a normalement plus jamais besoin d'y toucher.
 self.APP = {
   id: "hon",                         // préfixe des mémoires du téléphone et du cache (ne pas changer)
+  concoursUrl: "",                  // concours de pronos : adresse de l'application Web Google (voir README, « Concours de pronos »)
   titre: "Stats Hand HON M-A",       // nom de l'onglet du navigateur
   feminin: false,                    // accords : joueurs, buteurs, gardiens
   marque: ["Honneur", "masculine", "Poule A, saison 2026-2027"],   // en-tête de l'accueil

@@ -112,6 +112,18 @@ Les matchs de coupe de Rioz (Coupe de France régionale, etc.) sont rangés à p
 - Le robot trouve seul les coupes où le club est engagé (réglages `coupe_club`, numéro du club sur le site de la fédération, et `coupe_genre` dans les fichiers `config_*.json`). Il fait une recherche complète au plus toutes les 12 heures et, entre deux, ne relit que les matchs de Rioz en cours. Une notification part au résultat.
 - L'appli lit l'onglet grâce à son numéro `gid.coupes` dans `config.js` (le robot l'écrit dans son journal GitHub : « onglet _Coupes : ... gid ... »). Sans ce numéro, l'écran Coupe n'apparaît pas.
 
+### Concours de pronostics (écran « Concours »)
+Un concours entre amis, accessible depuis l'accueil. Chaque joueur a **5 crédits par journée** à répartir librement sur les matchs : résultat (1, N, 2), double chance (1 ou nul, pas de nul, nul ou 2), total de buts (plus ou moins) et handicap. Un pari gagné rapporte **mise × cote** en points ; le classement se met à jour tout seul avec les résultats. Les cotes viennent du modèle de l'appli (sans marge). Les paris se ferment au coup d'envoi ; ceux des autres deviennent visibles à ce moment-là.
+- Chaque joueur choisit un nom et un code à 4 chiffres (le code protège son nom et sert à se reconnecter sur un autre téléphone).
+- Les paris sont sauvegardés par un petit script Google gratuit (`concours/Code.gs`), commun aux deux applis, qui les range dans un classeur « Concours pronos Stats Hand » de ton Drive (onglets Joueurs et Paris). En cas de litige, on peut corriger ou annuler un pari à la main dans ce classeur (colonne « Annulé le »).
+- **Mise en place (une seule fois, 5 minutes)** :
+  1. Aller sur script.google.com, « Nouveau projet », le nommer « Concours pronos ».
+  2. Remplacer tout le contenu de `Code.gs` par celui du fichier `concours/Code.gs` du dépôt, enregistrer.
+  3. Choisir la fonction `installer` en haut, cliquer « Exécuter » et accepter les autorisations (le classeur est créé dans ton Drive).
+  4. « Déployer » > « Nouveau déploiement » > type « Application Web » ; « Exécuter en tant que : moi » ; « Qui peut accéder : tout le monde ». Copier l'adresse qui finit par `/exec`.
+  5. Coller cette adresse dans `concoursUrl` du `config.js` des deux dépôts (ou la donner à Claude). L'écran Concours apparaît alors sur l'accueil.
+- Si on modifie `Code.gs` plus tard : « Déployer » > « Gérer les déploiements » > crayon > « Nouvelle version », pour garder la même adresse.
+
 ### Audit des cotes (chaque lundi)
 Le lundi matin, le workflow « Audit des cotes » compare les prévisions des deux applis aux résultats (vainqueur trouvé, écart prévu et écart réel) et envoie un résumé sur `prhb-alerte-r7k2q`. Il ne modifie rien. Si le résumé dit « À revoir », demander à Claude d'ajuster le réglage du modèle (`ODDS` dans `index.html`). Le même bilan est visible dans l'appli, onglet Projection, section « Fiabilité des prévisions ».
 
