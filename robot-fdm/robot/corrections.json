@@ -1,0 +1,4 @@
+{
+  "_aide": "Erreurs connues des feuilles de match, corrigées par le robot. Clé : code de la feuille (FDM). arrets : les arrêts notés au nom de « de » sont rendus à « vers » (même équipe). equipe et j : onglet et journée, pour réparer une journée déjà importée.",
+  "WAGRRMS": {"equipe": "Pays Riolais HB", "j": 10, "arrets": [{"de": "MONNOT Leonis", "vers": "COGNARD Mathieu"}]}
+}

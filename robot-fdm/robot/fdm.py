@@ -4,7 +4,7 @@ Les stats sont rangées en colonnes (Buts, 7m, Tirs, Arrets, Av., 2', Dis) dont 
 de cases sont vides : chaque chiffre est rattaché à la colonne dont l'en-tête est le plus
 proche horizontalement. Résultat : score + liste des joueurs de chaque équipe.
 """
-import re, io
+import re, io, os, json, hashlib, unicodedata
 import pdfplumber
 
 COLS = {"Buts": "buts", "7m": "7m", "Tirs": "tirs", "Arrets": "arrets", "Av.": "av", "2'": "excl", "Dis": "dis"}
@@ -71,7 +71,7 @@ def parse_fdm(data):
             cur["joueurs"].append(p)
     if len(teams) != 2:
         raise ValueError(f"format inattendu : {len(teams)} équipes trouvées")
-    return {**head, "equipes": teams}
+    return corriger_fdm({**head, "equipes": teams}, data)
 
 
 def controles(fdm):
@@ -146,7 +146,12 @@ def parse_events(data):
                 nom = clean_name(txt[len(act):])
                 ev.append((sec(TIME.match(toks[0])), int(toks[1]), int(toks[3]), act, nom, pno, round(seg[0]["x0"] / 200), seg[0]["top"]))
     ev.sort(key=lambda e: (e[0], e[5], e[6], e[7]))
-    return [e[:5] for e in ev]
+    out = [e[:5] for e in ev]
+    h = hashlib.md5(data).hexdigest()
+    if h not in _CORR and corrections(): parse_fdm(data)                 # feuille pas encore lue : on regarde si elle a une correction
+    for de, vers in _CORR.get(h, []):                                   # arrêts notés au mauvais nom (corrections.json)
+        out = [(t, a, b, act, vers if act == "Arrêt" and _n(nom) == de else nom) for t, a, b, act, nom in out]
+    return out
 
 
 def analyse_events(fdm, events):
@@ -217,3 +222,32 @@ def arbitres(data):
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         txt = pdf.pages[0].extract_text() or ""
     return [clean_name(n) for n in ARBITRE.findall(txt)]
+
+
+# ---------------------------------------------------------------- erreurs connues des feuilles (corrections.json)
+def _n(s):
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()).strip()
+
+
+def corrections():
+    try: return {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "corrections.json"), encoding="utf-8")).items() if not k.startswith("_")}
+    except (OSError, ValueError): return {}
+
+
+_CORR = {}      # empreinte du PDF -> [(de, vers)] : pour corriger aussi le déroulé (parse_events)
+
+
+def corriger_fdm(f, data):
+    """Applique corrections.json à une feuille lue : arrêts attribués au mauvais joueur."""
+    c = corrections().get(f.get("code") or "")
+    if not c: return f
+    regles = [(_n(x["de"]), _n(x["vers"])) for x in c.get("arrets", [])]
+    for t in f["equipes"]:
+        par = {_n(p["nom"]): p for p in t["joueurs"]}
+        for de, vers in regles:
+            a, b = par.get(de), par.get(vers)
+            if a and b and a["arrets"]:
+                b["arrets"] = (b["arrets"] or 0) + a["arrets"]; a["arrets"] = None
+    noms = {_n(p["nom"]): p["nom"] for t in f["equipes"] for p in t["joueurs"]}
+    _CORR[hashlib.md5(data).hexdigest()] = [(de, noms.get(vers, vers)) for de, vers in regles]
+    return f

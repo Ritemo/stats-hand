@@ -13,7 +13,7 @@ Notifications (service gratuit ntfy.sh), deux abonnements possibles dans la conf
 """
 import os, sys, re, json, html, time, datetime, unicodedata, difflib
 import requests
-from fdm import parse_fdm, controles, parse_deroule, parse_events, analyse_events, stats_equipes, evenements, arbitres
+from fdm import parse_fdm, controles, parse_deroule, parse_events, analyse_events, stats_equipes, evenements, arbitres, corrections
 
 UA = {"User-Agent": "Mozilla/5.0 (stats PRHB, import hebdomadaire)"}
 ROW_P = 7                       # première ligne joueur ; les autres lignes (fin des joueurs, gardiens, score adverse)
@@ -427,6 +427,37 @@ class Club:
         return (free[0], "nouveau", 0.0) if free else (None, "plus_de_place", 0.0)
 
 
+def a_corriger(code, evts):
+    """Déroulé encore écrit avec un arrêt au mauvais nom (corrections.json) : à relire."""
+    c = corrections().get(code)
+    if not c or not evts: return False
+    faux = {norm(x["de"]) for x in c.get("arrets", [])}
+    return any(e.split(":")[1:2] == ["A"] and norm(e.split(":", 3)[-1]) in faux for e in str(evts).split("|") if e.count(":") >= 3)
+
+
+def reparer_corrections(book, cfg, clubs, journal, now):
+    """Journée déjà importée avec une erreur connue de la feuille (corrections.json) : on déplace les arrêts
+    vers le bon gardien et on libère la ligne ajoutée à tort. Sans effet une fois la réparation faite."""
+    for code, c in corrections().items():
+        cl, j = clubs.get(c.get("equipe")), c.get("j")
+        if not cl or not j: continue
+        c0, cells = cl.block(j), []
+        cle = lambda n: " ".join(sorted(norm(n).replace("-", " ").split()))      # « COGNARD Mathieu » = « Mathieu Cognard »
+        rows = {cle(cl.name(r)): r for r in range(cl.g0, cl.g1 + 1) if cl.name(r)}
+        for x in c.get("arrets", []):
+            rd, rv = rows.get(cle(x["de"])), rows.get(cle(x["vers"]))
+            vd = str(cl.g[rd - 1][c0 - 1]).strip() if rd else ""
+            if not rd or not rv or vd == "": continue
+            vv = str(cl.g[rv - 1][c0 - 1]).strip()
+            cells += [(rv, c0, int(float(vd)) + (int(float(vv)) if vv else 0)), (rd, c0, "")]
+            if not any(str(cl.g[rd - 1][cl.block(k) - 1]).strip() for k in range(1, int(cfg.get("journees", 22)) + 1) if k != j):
+                cells.append((rd, 1, ""))            # ligne de gardien créée à tort : on la libère
+            journal.append([now, j, f"Feuille {code}", "CORRIGÉ", f"{c['equipe']} : {vd} arrêts rendus à {x['vers']} (notés au nom de {x['de']} sur la feuille)"])
+        if cells:
+            book.write(c["equipe"], cells)
+            for r, k, v in cells: cl.g[r - 1][k - 1] = v
+
+
 # ---------------------------------------------------------------- programme principal
 def main(cfg_path):
     cfg = json.load(open(cfg_path, encoding="utf-8"))
@@ -653,6 +684,8 @@ def main(cfg_path):
         completer(m, f, data, tabs, label)
 
     if ecrit:
+        try: reparer_corrections(book, cfg, clubs, journal, now)
+        except Exception as e: journal.append([now, "", "", "ERREUR", f"corrections de feuilles : {e}"])
         try:
             notifications(cfg, joues, matchs, clubs, journal, pdf_cache)
         except Exception as e:
@@ -725,7 +758,7 @@ def maj_matchs(book, cfg, matchs, pdf_cache, now, journal):
         joue = str(m["sd"] or "").strip() != "" and str(m["se"] or "").strip() != ""
         if joue:
             if m.get("mtd") not in (None, ""): d["MT dom"], d["MT ext"] = m["mtd"], m["mte"]
-            if m.get("code") and (not d.get("Deroule") or d.get("FDM") != m["code"] or d.get("V") != MATCH_V):
+            if m.get("code") and (not d.get("Deroule") or d.get("FDM") != m["code"] or d.get("V") != MATCH_V or a_corriger(m["code"], d.get("Evts"))):
                 data = pdf_cache.get(m["code"])
                 if not data and not n_att:
                     try: data = fetch(fdm_url(m["code"]), binary=True)
