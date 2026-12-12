@@ -92,6 +92,12 @@ def fetch(url, binary=False):
             time.sleep(5)
 
 
+def nom_arbitre(s):
+    """« TISSERAND JOHANN » (site) -> « TISSERAND Johann », comme sur la feuille de match (prénom = dernier mot)."""
+    p = (s or "").split()
+    return " ".join(p[:-1]).upper() + " " + p[-1].title() if len(p) > 1 else (s or "").title()
+
+
 def rencontres_journee(poule_url, j):
     page = fetch(f"{poule_url}journee-{j}/")
     if not page: return []
@@ -103,7 +109,8 @@ def rencontres_journee(poule_url, j):
                  "sd": x.get("equipe1Score"), "se": x.get("equipe2Score"), "code": x.get("fdmCode"),
                  "date": (x.get("date") or "")[:10], "datetime": (x.get("date") or "")[:16],
                  "rid": x.get("ext_rencontreId"), "eq": x.get("equipementId") or "",
-                 "mtd": x.get("equipe1ScoreMT"), "mte": x.get("equipe2ScoreMT")} for x in data["rencontres"]]
+                 "mtd": x.get("equipe1ScoreMT"), "mte": x.get("equipe2ScoreMT"),
+                 "arb": " / ".join(nom_arbitre(a) for a in (x.get("arbitre1"), x.get("arbitre2")) if a)} for x in data["rencontres"]]
     raise RuntimeError(f"journée {j} : données introuvables sur la page (le site a peut-être changé)")
 
 
@@ -704,6 +711,7 @@ def maj_matchs(book, cfg, matchs, pdf_cache, now, journal):
         d = {k: "" for k in MATCH_HEAD}; d.update(rows.get(key, {}))
         d["J"], d["Domicile"], d["Extérieur"] = m["j"], m["dom"], m["ext"]
         if m.get("datetime"): d["Date"] = m["datetime"]
+        if m.get("arb") and (m.get("sd") in (None, "") or not d.get("Arbitres")): d["Arbitres"] = m["arb"]   # arbitres désignés (avant le match)
         eq = str(m.get("eq") or "")
         if eq and (eq != str(d.get("Equipement")) or not d.get("Salle")):
             if eq in salles:
