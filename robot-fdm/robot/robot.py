@@ -163,7 +163,7 @@ def notifier(cfg, titre, message, lien="", cibles=("ntfy_topic", "ntfy_topic_tou
     return ok
 
 
-TRANSITOIRE = re.compile(r"429|503|502|Too Many Requests|timed out|Timeout|Connection (aborted|reset|refused)|Max retries", re.I)
+TRANSITOIRE = re.compile(r"429|500|503|502|Internal error|Too Many Requests|timed out|Timeout|Connection (aborted|reset|refused)|Max retries", re.I)
 
 
 def alerter(cfg, cfg_path, problemes):
@@ -246,6 +246,17 @@ def fdm_url(code):
 
 
 # ---------------------------------------------------------------- Google Sheets
+def essai(fn, n=4):
+    """Appel à Google Sheets, réessayé si Google refuse un instant (quota de lectures par minute 429, 500, 503) :
+    attente de 30 s, 60 s puis 90 s avant d'abandonner."""
+    for k in range(n):
+        try: return fn()
+        except Exception as e:
+            if k == n - 1 or not TRANSITOIRE.search(str(e)): raise
+            print(f"Google Sheets occupé ({str(e)[:80]}), nouvel essai dans {30 * (k + 1)} s")
+            time.sleep(30 * (k + 1))
+
+
 class GBook:
     def __init__(self, sheet_id):
         import gspread
@@ -266,11 +277,11 @@ class GBook:
     def tabs(self): return list(self._ws)
 
     def read(self, tab, rng=f"A1:BT{NB_LIGNES}"):
-        v = self._ws[tab].get(rng)
+        v = essai(lambda: self._ws[tab].get(rng))
         return [row + [""] * (72 - len(row)) for row in v] + [[""] * 72 for _ in range(NB_LIGNES - len(v))]
 
     def read_all(self, tab):
-        return self._ws[tab].get_all_values() if tab in self._ws else None
+        return essai(lambda: self._ws[tab].get_all_values()) if tab in self._ws else None
 
     def ensure(self, tab, header):
         if tab not in self._ws:
@@ -280,14 +291,17 @@ class GBook:
     def write(self, tab, cells):          # cells : liste de (ligne, colonne, valeur)
         if not cells: return
         data = [{"range": f"{col_letter(c)}{r}", "values": [[v]]} for r, c, v in cells]
-        self._ws[tab].batch_update(data, value_input_option="USER_ENTERED")
+        essai(lambda: self._ws[tab].batch_update(data, value_input_option="USER_ENTERED"))
 
     def append(self, tab, rows):
-        if rows: self._ws[tab].append_rows(rows, value_input_option="USER_ENTERED")
+        if rows: essai(lambda: self._ws[tab].append_rows(rows, value_input_option="USER_ENTERED"))
 
     def replace(self, tab, rows, raw=False):
-        ws = self._ws[tab]; ws.clear()
-        ws.update([[str(x) if raw else x for x in r] for r in rows], "A1", value_input_option="RAW" if raw else "USER_ENTERED")
+        ws = self._ws[tab]
+        def tout():
+            ws.clear()
+            ws.update([[str(x) if raw else x for x in r] for r in rows], "A1", value_input_option="RAW" if raw else "USER_ENTERED")
+        essai(tout)
 
 
 # ---------------------------------------------------------------- correspondance des joueurs

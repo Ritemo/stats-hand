@@ -95,7 +95,7 @@ jobs:
               git add -- 'robot-fdm/robot/alertes_*.txt' 2>/dev/null || true
               if ! git diff --cached --quiet; then
                 git commit -q -m "Robot : passage du $(date +%d/%m/%Y)"
-                git pull -q --rebase origin main && git push -q origin HEAD:main || echo "Trace non enregistrée (sera réessayé au prochain passage)."
+                git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main || echo "Trace non enregistrée (sera réessayé au prochain passage)."
               fi
             fi
             echo "::endgroup::"

@@ -131,6 +131,8 @@ Un concours entre amis, accessible depuis l'accueil. Chaque joueur a **5 crédit
 - Si on modifie `Code.gs` plus tard : « Déployer » > « Gérer les déploiements » > crayon > « Nouvelle version », pour garder la même adresse.
 
 ### Audit des cotes (chaque lundi)
+La **projection de fin de saison** rejoue 5 000 fois les matchs restants. Dans chaque saison simulée, la force de chaque équipe est légèrement décalée au hasard (elle n'est connue qu'à peu près après quelques matchs), pour ne pas être trop sûre d'elle.
+
 Le lundi matin, le workflow « Audit des cotes » compare les prévisions des deux applis aux résultats (vainqueur trouvé, écart prévu et écart réel) et envoie un résumé sur `prhb-alerte-r7k2q`. Il ne modifie rien. Si le résumé dit « À revoir », demander à Claude d'ajuster le réglage du modèle (`ODDS` dans `index.html`). Le même bilan est visible dans l'appli, onglet Projection, section « Fiabilité des prévisions ».
 
 ### Où regarder ce qu'a fait le robot

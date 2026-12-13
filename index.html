@@ -1539,9 +1539,12 @@ function projection(jMax,N=5000){
   const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
   const n=teams.length, pos={}, ptsS={}; teams.forEach(t=>{pos[t]=new Array(n).fill(0); ptsS[t]=[];});
   const exp=rest.map(m=>({h:m.home,a:m.away,d:(M.r[m.home]||0)-(M.r[m.away]||0)+ODDS.home}));
+  // la force de chaque équipe n'est connue qu'à peu près (quelques matchs, forme qui varie) : à chaque saison simulée,
+  // on la décale un peu au hasard, sinon la projection est trop sûre d'elle (ex. 99 % de titre avec 1 point d'avance)
+  const incert=t=>M.sigma*Math.sqrt(1/Math.max(1,base[t].j)+0.03);
   for(let s=0;s<N;s++){
-    const st={}; teams.forEach(t=>st[t]={pts:base[t].pts,diff:base[t].diff,bp:base[t].bp});
-    for(const e of exp){ const k=Math.round(e.d+M.sigma*gauss()), H=st[e.h], A=st[e.a];
+    const st={}, u={}; teams.forEach(t=>{ st[t]={pts:base[t].pts,diff:base[t].diff,bp:base[t].bp}; u[t]=incert(t)*gauss(); });
+    for(const e of exp){ const k=Math.round(e.d+u[e.h]-u[e.a]+M.sigma*gauss()), H=st[e.h], A=st[e.a];
       H.pts+=k>0?3:k===0?2:1; A.pts+=k<0?3:k===0?2:1; H.diff+=k; A.diff-=k; H.bp+=avg+k/2; A.bp+=avg-k/2; }
     teams.slice().sort((a,b)=>st[b].pts-st[a].pts||st[b].diff-st[a].diff||st[b].bp-st[a].bp||rnd()-0.5).forEach((t,i)=>{pos[t][i]++;});
     teams.forEach(t=>ptsS[t].push(st[t].pts));
