@@ -1,11 +1,8 @@
-import sys, json, re, html, csv, io, subprocess
-sys.path.insert(0, "robot-fdm/robot"); import robot, fdm
-cfg = json.load(open("robot-fdm/robot/config_honneur.json")); pu = cfg["poule_url"]
-for x in robot.rencontres_journee(pu, 10):
-    if "LURE" in (x["dom"] + x["ext"]).upper(): print("SITE", json.dumps(x, ensure_ascii=False)[:600]); code = x.get("code")
-if code:
-    data = robot.fetch(robot.fdm_url(code), binary=True)
-    if data:
-        f = fdm.parse_fdm(data); print("FDM", f.get("code"), f.get("score"), [ (t.get("nom") or t.get("club") or "?", sum(p["buts"] for p in t["joueurs"])) for t in f["equipes"]])
-        print("HEAD", {k: v for k, v in f.items() if k not in ("equipes",)})
-        d = fdm.parse_deroule(data); print("DEROULE fin", d[-3:] if d else None)
+import sys, io
+sys.path.insert(0, "robot-fdm/robot"); import robot, fdm, pdfplumber
+data = robot.fetch(robot.fdm_url("WAHBNBN"), binary=True)
+with pdfplumber.open(io.BytesIO(data)) as p:
+    t = p.pages[0].extract_text()
+for l in t.splitlines()[:30]: print("TXT", l[:160])
+f = fdm.parse_fdm(data)
+for i, e in enumerate(f["equipes"]): print("EQ", i, [k for k in e if k != "joueurs"], {k: v for k, v in e.items() if k != "joueurs"}, [p["nom"] for p in e["joueurs"]][:4])
