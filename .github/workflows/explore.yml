@@ -1,0 +1,10 @@
+name: Exploration (temporaire)
+on: { workflow_dispatch: {} }
+jobs:
+  x:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r robot-fdm/robot/requirements.txt && python robot-fdm/explore/explore.py
+      - run: |
+          node -e 'global.self={};require("./config.js");const A=self.APP;fetch(A.sheet+"&gid="+A.gid.matchs+"&single=true").then(r=>r.text()).then(t=>t.split("\n").filter(l=>/^10,/.test(l)&&/LURE/.test(l)).forEach(l=>console.log("SHEET",l.slice(0,400))))'
