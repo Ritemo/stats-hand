@@ -556,7 +556,7 @@ function build(raw){
   // matchs joués par joueur (journées renseignées dans _Data_Joueurs_J)
   players.forEach(p=>{const d=evo&&evo.pj[p.club+"|"+p.name]; p.m=d?d.b.filter((v,i)=>v!=null||d.t[i]!=null).length:0;});
   const cal=buildCal(raw,clubs.map(c=>c.name),evo);
-  const hasM=buildMatchs(raw,clubs.map(c=>c.name),cal);
+  const hasM=buildMatchs(raw,clubs.map(c=>c.name),cal,evo);
   const nn=s=>norm(s).replace(/\([^)]*\)/g,"").replace(/[^a-z]/g,"");
   players.forEach(p=>{p.b7=0;p.red=0;p.ta=0;p.sh=false;}); clubs.forEach(c=>{c.red=0;c.num=numStats(cal,c.name);});
   cal.forEach(m=>{ if(m.info) (m.info.sh||[]).forEach(x=>{const p=players.find(q=>q.club===x.club&&nn(q.name)===nn(x.nom)); if(p){p.ta+=x.a;p.sh=true;}}); });
@@ -2018,13 +2018,17 @@ function debriefHTML(m){
 const DEB_TXT={};
 
 /* ============ ONGLET _Matchs : horaire, salle, momentum, 7 m, cartons rouges ============ */
-function buildMatchs(raw,names,cal){
+function buildMatchs(raw,names,cal,evo){
   if(!raw.matchs) return false;
   const find=n=>names.find(x=>slug(x)===slug(n));
   let ok=false;
   rowsWithHeader(raw.matchs,"j").forEach(o=>{
     const j=toNum(o["j"]), h=find(o["domicile"]), a=find(o["exterieur"]); if(!h||!a) return;
-    const m=cal.find(x=>x.j===j&&x.home===h&&x.away===a); if(!m) return;
+    let m=cal.find(x=>x.j===j&&x.home===h&&x.away===a);
+    if(!m){ m=cal.find(x=>x.j===j&&x.home===a&&x.away===h);       // calendrier de début de saison inversé (match joué chez l'autre) : la fédération fait foi
+      if(!m) return;
+      m.home=h; m.away=a; if(m.res) m.res={h:m.res.a,a:m.res.h};
+      (evo?evo.games:[]).forEach(g=>{ if(g.j===j&&(g.club===h||g.club===a)) g.home=g.club===h; }); }
     const I={}; ok=true;
     const mm=(o["date"]||"").match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/);
     if(mm){ I.dt=new Date(+mm[1],mm[2]-1,+mm[3],+mm[4],+mm[5]);
