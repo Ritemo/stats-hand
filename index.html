@@ -261,6 +261,7 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .arb-moy{color:var(--muted);font-size:14.5px;margin:0 0 12px;line-height:1.45}.arb-moy b{color:var(--ink)}
 .arb-h h2{margin:4px 0 4px}.arb-h p{color:var(--muted);margin:0 0 12px;line-height:1.45}
 .arb-t{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.arb-t>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.arb-t b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.arb-t small{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+.une-old>summary{list-style:none;cursor:pointer;text-align:center;font-weight:600;color:var(--orange);padding:12px;min-height:44px;margin-bottom:12px}.une-old>summary::-webkit-details-marker{display:none}
 .art-h{margin:16px 0 2px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .ss-une span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.ss-une b{font-size:15.5px}
 .ss button:active,.ss-une:active{transform:scale(.97)}
@@ -733,7 +734,7 @@ function pHome(){
   return `<header class="top slim">${IC.court}<div class="bar-top">
       <div class="brand">${logoHTML(MY_TEAM,40)}<span><b>${APP.marque[0]} <em>${APP.marque[1]}</em></b><small>${APP.marque[2]}</small></span></div>${refreshBtn}</div></header>
   <main>
-    ${nc}${(()=>{ try{ return saisonCard()+concoursCard(); }catch(e){ return ""; } })()}${(()=>{ try{ return pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
+    ${nc}${(()=>{ try{ return saisonCard()+concoursCard(); }catch(e){ return ""; } })()}${(()=>{ try{ return ccUrl()?"":pronoCard(); }catch(e){ return ; } })()}${ld}${(()=>{ try{ return saviezCard(); }catch(e){ return ; } })()}
     ${!nc&&!ld?`<div class="empty">Ajoute l'onglet Calendrier au fichier pour voir le prochain match et les derniers résultats.</div>`:""}
     <button class="more ntfy-b" data-notif>${IC.bell}Être prévenu des résultats</button>
     ${stamp()}
@@ -1431,7 +1432,7 @@ function journeeArticle_(j){
     // phrase dans le paragraphe individuel si un(e) Riolais(e) n'y figure pas déjà
     const txt=(d?d.chapo:"")+(rN&&complete?(Gn?` Les ${Gn} ${rP&&rN<rP?"remontent":rP&&rN>rP?"reculent":"pointent"} au ${ordD(rN)} rang.`:` ${T(MY_TEAM)} pointe au ${ordD(rN)} rang.`):"");
     focus={team:T(MY_TEAM),res,score:sc(ms_),title:d?d.title:`${T(ms_.home)} - ${T(ms_.away)} (${sc(ms_)})`,text:txt,st,go:`duel/${ms_.j}/${slug(ms_.home)}`,
-      card:`${T(MY_TEAM)} : ${res==="V"?"victoire":res==="D"?"défaite":"nul"} ${sc(ms_)} ${side==="h"?"contre":"à"} ${side==="h"?T(adv):(ville(adv)||T(adv))}`};
+      card:`${T(MY_TEAM)} : ${res==="V"?"victoire":res==="D"?"défaite":"nul"} ${side==="h"?sc(ms_):`${ms_.res.a}-${ms_.res.h}`} ${side==="h"?"contre":"à"} ${side==="h"?T(adv):(ville(adv)||T(adv))}`};
     if(ts[0]&&!P3.some(x=>x.includes(nmFull(ts[0].name)))){ const tt=(()=>{const t=shotsOf(ts[0].name);return t&&t>ts[0].b?` en ${t} tirs`:"";})();
       P3.push(pick([`Côté ${T(MY_TEAM)}, ${nmFull(ts[0].name)} a été ${F?"la meilleure réalisatrice":"le meilleur réalisateur"} avec ${plur(ts[0].b,"but")}${tt}.`,`Chez ${F?"les Riolaises":"les Riolais"}, c'est ${nmFull(ts[0].name)} qui a le plus marqué (${plur(ts[0].b,"but")}${tt}).`.replace(F?"les Riolaises":"les Riolais",Gn?"les "+Gn:T(MY_TEAM)),`${nmFull(ts[0].name)} a mené l'attaque ${de(T(MY_TEAM))} avec ${plur(ts[0].b,"but")}${tt}.`])); }
   }
@@ -1499,9 +1500,9 @@ function pUne(arg){
       <div class="une-nav">${od?`<button class="more" data-go="une/${od}" data-rep>‹ Journée ${od}</button>`:"<span></span>"}${nw?`<button class="more" data-go="une/${nw}" data-rep>Journée ${nw} ›</button>`:"<span></span>"}</div>
       ${stamp()}</main>`; }
   return pageHead("À la une",false)+`<main>
-    ${Js.map(j=>{ const a=journeeArticle(j); if(!a) return "";
-      return `<button class="une" data-go="une/${j}"><span class="une-m">Journée ${j}${a.date?", "+wkLabel(a.date):""}${a.complete?"":` <span class="une-p">${a.n}/${a.of} matchs</span>`}${uneNew(j)?` <span class="nv2">Nouveau</span>`:""}</span>
-        <b>${esc(a.title)}</b><span>${esc(a.chapo)}</span>${a.focus?`<span class="une-r ${a.focus.res}">${esc(a.focus.card)}</span>`:""}<small>Lire l'article</small></button>`; }).join("")}
+    ${Js.map((j,i)=>{ const a=journeeArticle(j); if(!a) return "";
+      return (i===4?`<details class="une-old"><summary>Journées précédentes (${Js.length-4})</summary>`:"")+`<button class="une" data-go="une/${j}"><span class="une-m">Journée ${j}${a.date?", "+wkLabel(a.date):""}${a.complete?"":` <span class="une-p">${a.n}/${a.of} matchs</span>`}${uneNew(j)?` <span class="nv2">Nouveau</span>`:""}</span>
+        <b>${esc(a.title)}</b><span>${esc(a.chapo)}</span>${a.focus?`<span class="une-r ${a.focus.res}">${esc(a.focus.card)}</span>`:""}<small>Lire l'article</small></button>`+(i===Js.length-1&&i>=4?`</details>`:""); }).join("")}
     ${noteTip(`Une journée incomplète est signalée par le nombre de matchs joués : son article se complète à chaque nouvelle feuille de match. Un article par journée, écrit à partir des feuilles de match et mis à jour à chaque nouveau résultat. Le débrief détaillé de chaque match reste sur sa page.`)}<button class="more ntfy-b" data-notif>${IC.bell}Être prévenu des nouveaux articles</button>${stamp()}</main>`;
 }
 
