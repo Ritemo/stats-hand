@@ -1,8 +1,9 @@
 // Service worker commun aux deux applis : le préfixe vient de config.js (« hon » garçons, « n3f » filles).
 // Change ce numéro à chaque mise à jour de l'appli pour forcer le rafraîchissement.
 importScripts("config.js");
-const VERSION = self.APP.id + "-v84";
-const SHELL = ["./", "index.html", "config.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const VERSION = self.APP.id + "-v85";
+const SHELL = ["./", "index.html", "app.css", "config.js", "manifest.json", "icon-192.png", "icon-512.png",
+  ...["base", "pages", "articles", "matchs", "modele", "fun", "concours", "demarrage"].map(n => `js/${n}.js`)];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)));
@@ -22,7 +23,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  const fresh = e.request.mode === "navigate" || /\.(html|json|js)$/.test(url.pathname) || url.pathname.endsWith("/");
+  const fresh = e.request.mode === "navigate" || /\.(html|json|js|css)$/.test(url.pathname) || url.pathname.endsWith("/");
   const req = !fresh ? fetch(e.request)
     : e.request.mode === "navigate" ? fetch(url.href, { cache: "no-cache", credentials: "same-origin" })
     : fetch(e.request, { cache: "no-cache" });

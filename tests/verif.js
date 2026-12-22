@@ -16,7 +16,7 @@ const pb = [];                                   // problèmes trouvés
 const note = (x) => { pb.push(x); console.log("  ✗ " + x); };
 
 // petit serveur local : sert le dépôt comme GitHub Pages
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const srv = http.createServer((q, r) => {
   let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
   if (!f.startsWith(ROOT)) { r.writeHead(403); return r.end(); }

@@ -47,11 +47,14 @@ Appli (GitHub Pages)  ──►  téléphones des joueurs, parents, supporters
 
 | Fichier | Rôle | Identique dans les deux dépôts ? |
 |---|---|---|
-| `index.html` | toute l'appli | oui |
+| `index.html` | la page de l'appli (charge les fichiers ci-dessous) | oui |
+| `app.css` | l'apparence (couleurs, mise en page) | oui |
+| `js/` | le code de l'appli, en 8 fichiers : `base.js` (outils, données), `pages.js` (accueil, classements, calendrier), `articles.js` (À la une), `matchs.js` (fiches, débriefs), `modele.js` (cotes, notes), `fun.js` (surprises, arbitres), `concours.js` (pronos), `demarrage.js` (lancement) | oui |
 | `sw.js` | fonctionnement hors connexion et mises à jour | oui |
 | `config.js` | réglages propres à l'appli : nom, Sheets, garçons ou filles, notifications | **non**, un par dépôt |
 | `manifest.json`, `icon-*.png`, `logos/` | nom et icône sur le téléphone, logos des clubs | non |
 | `tests/verif.js` | contrôle automatique avant chaque mise en ligne | oui |
+| `.github/workflows/sync-hand.yml` | robot qui vérifie toutes les 15 minutes que le code commun est identique chez les filles, et le recopie sinon | stats-n3f seulement |
 | `.github/workflows/verif-deploy.yml` | lance le contrôle, puis la mise en ligne | oui |
 | `robot-fdm/robot/` | le robot (Python) et ses réglages `config_honneur.json`, `config_n3f.json` | stats-hand seulement |
 | `.github/workflows/robot-fdm.yml` | horaires du robot | stats-hand seulement |
@@ -85,7 +88,7 @@ Pour recevoir les notifications : installer l'appli **ntfy**, toucher **+** et s
 ## 3. Gestes courants
 
 ### Mettre à jour l'appli
-1. Dans **stats-hand** uniquement : **Add file > Upload files**, déposer le nouveau `index.html` (et `sw.js` s'il a changé). Ne pas toucher à `config.js`. Puis faire de même dans **stats-n3f** avec les mêmes fichiers (`index.html`, `sw.js`, et `tests/` s'il a changé) : il n'y a pas de recopie automatique. Quand c'est Claude qui fait la modification, il met à jour les deux dépôts lui-même.
+1. Dans **stats-hand** uniquement : **Add file > Upload files**, déposer les fichiers modifiés (`index.html`, `app.css`, fichiers de `js/`, `sw.js`). Ne pas toucher à `config.js`. L'appli des filles suit toute seule : le robot de synchronisation de **stats-n3f** recopie le code commun dans les 15 minutes (ou tout de suite avec **Actions > Synchronisation depuis stats-hand > Run workflow**). Quand c'est Claude qui fait la modification, il recopie lui-même aussitôt.
 2. Valider. Le contrôle automatique se lance tout seul (onglet **Actions**, ligne « Vérification et mise en ligne »). Après 2 à 3 minutes : coche verte, l'appli est en ligne.
 3. Sur le téléphone, fermer puis rouvrir l'appli pour voir la nouvelle version.
 
@@ -115,6 +118,9 @@ Les matchs de coupe de Rioz (Coupe de France régionale, etc.) sont rangés à p
 ### Erreurs sur une feuille de match (corrections.json)
 Quand la table de marque se trompe (par exemple des arrêts notés au nom d'un joueur de champ au lieu du gardien), on l'inscrit dans `robot-fdm/robot/corrections.json` avec le code de la feuille. Le robot applique alors la correction à chaque lecture de cette feuille (statistiques et déroulé du match), et répare tout seul une journée déjà importée : il rend les arrêts au bon gardien et libère la ligne ajoutée à tort. Exemple en place : J10 Rioz-Maiche (feuille WAGRRMS), arrêts notés au nom de Leonis Monnot rendus à Mathieu Cognard.
 
+### Barre du bas
+Six onglets : Accueil, À la une, Calendrier, Classement (avec les sous-onglets Stats, Équipes et Arbitres), Joueurs, Pronos (le concours).
+
 ### Arbitres (Classement > Arbitres)
 Le robot relève sur chaque feuille de match le nom des juges arbitres (colonne « Arbitres » de l'onglet `_Matchs`). L'appli en tire un classement des arbitres qui sanctionnent le plus : exclusions de 2 minutes par match (les deux équipes), comparées à la moyenne de la poule, et cartons rouges. Classés à partir de 2 matchs ; quand deux arbitres officient ensemble, le match compte pour chacun. Avant un match, le robot relève aussi les arbitres désignés sur le site de la fédération (dès qu'ils sont connus, et ils peuvent encore changer) : la page du match à venir et la carte « Prochain match » de l'accueil les affichent avec leur nombre moyen d'exclusions de 2 min par match. Chaque arbitre a sa page de détail (2 min à l'équipe qui reçoit ou aux visiteurs, 7 m marqués par match, bilan avec Rioz, liste de ses matchs), et son nom est cliquable sur la page d'un match.
 
@@ -123,7 +129,7 @@ Un concours entre amis, accessible par l'onglet **Pronos** de la barre du bas (e
 - Chaque joueur a **10 jetons par journée**. Il fait autant de **tickets** qu'il veut (au moins 1 jeton par ticket), tant que le total ne dépasse pas 10 jetons sur la journée.
 - Un ticket peut être **simple** (un seul pari) ou **combiné** (plusieurs matchs, un pari par match) : toutes les sélections doivent passer, et les cotes se multiplient. On peut aussi tout miser sur une surprise.
 - Paris possibles sur chaque match, chacun expliqué en clair dans l'appli : résultat (1, N, 2), double chance (1 ou nul, pas de nul, nul ou 2), total de buts (« plus de 59,5 » = 60 buts ou plus) et handicap (« Rioz −4,5 » = Rioz gagne de 5 buts ou plus).
-- Un ticket gagné rapporte **mise × cote** en points ; le **classement** de tous les joueurs se met à jour tout seul avec les résultats. Les cotes viennent du modèle de l'appli (sans marge).
+- Un ticket gagné rapporte **mise × cote** en points ; le **classement** de tous les joueurs se met à jour tout seul avec les résultats. Les cotes viennent du modèle de l'appli, sans marge, et restent cohérentes entre elles (la double chance correspond bien aux deux résultats). Elles sont adoucies pour rester entre 1,05 et 12 : pas de favori à 1,01 ni de surprise à 25.
 - Un **tutoriel interactif** se lance tout seul à la première visite, directement sur l'écran des paris : chaque étape éclaire un endroit de l'écran (« touche ici »), du premier pari au combiné, à la mise et au classement. Rien n'est parié sans validation. On peut le passer, et le relancer depuis l'onglet **Aide** (qui garde aussi les règles et des exemples chiffrés).
 - Les paris se ferment au premier coup d'envoi des matchs du ticket ; un ticket peut être annulé jusque-là. Les tickets des autres deviennent visibles une fois leurs matchs commencés.
 - Chaque joueur choisit un nom et un code à 4 chiffres (le code protège son nom et sert à se reconnecter sur un autre téléphone).
@@ -200,8 +206,8 @@ Coller l'adresse de l'appli sur pwabuilder.com, puis *Package for stores > Andro
 
 ## 7. Faire évoluer l'appli
 
-L'appli et le robot ont été écrits avec l'aide de Claude (Anthropic). Pour une évolution ou une réparation, le plus simple est de fournir à Claude ce mode d'emploi, le fichier concerné (`index.html`, `robot.py`...) et, si besoin, une capture d'écran du problème.
+L'appli et le robot ont été écrits avec l'aide de Claude (Anthropic). Pour une évolution ou une réparation, le plus simple est de fournir à Claude ce mode d'emploi, le fichier concerné (un fichier de `js/`, `robot.py`...) et, si besoin, une capture d'écran du problème.
 
-- L'appli tient en un seul fichier, `index.html`, commun aux deux dépôts. Les différences entre garçons et filles sont dans `config.js`.
+- Le code de l'appli est découpé par thème dans `js/` (voir le tableau des fichiers), avec l'apparence dans `app.css` ; il est commun aux deux dépôts. Les différences entre garçons et filles sont dans `config.js`.
 - Le robot est en Python : `robot.py` (programme principal) et `fdm.py` (lecture des feuilles de match PDF).
 - Le contrôle automatique (`tests/verif.js`) empêche la mise en ligne d'une version qui casserait l'appli.
