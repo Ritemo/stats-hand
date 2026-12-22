@@ -262,6 +262,7 @@ main>h2:first-child,main>.seg+h2,.fold h2{margin-top:6px}
 .cc-bm{display:flex;align-items:center;gap:10px;margin-top:6px}.cc-bm small{margin-left:auto;color:var(--muted)}.cc-bm small b{color:inherit;font-variant-numeric:tabular-nums}
 .cc-r{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}.cc-r:last-child{border:0}.cc-r.moi{background:color-mix(in srgb,var(--orange) 12%,transparent)}
 .cc-rk{width:22px;text-align:center;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.cc-nm{flex:1;min-width:0}.cc-nm small{display:block;color:var(--muted);font-size:12.5px}.cc-pt{font-size:19px;font-variant-numeric:tabular-nums}
+.cc-tuto ol{padding-left:20px;margin:8px 0 4px}.cc-tuto li{margin:8px 0;line-height:1.45}.cc-tuto li>b{display:block}.cc-tuto li>span{color:var(--muted)}.cc-tuto h4{margin:14px 0 6px;font-size:14px}.cc-ex{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px;line-height:1.45}.cc-ext{display:block;font-weight:700;color:var(--orange-t);font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}
 .cc-rg ul{padding-left:18px;margin:6px 0 0}.cc-rg li{margin:6px 0;line-height:1.45}
 .cc-bm>button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:inherit;display:grid;place-items:center;padding:0}.cc-bm>button svg{width:18px;height:18px}
 .nx-arb{display:block;font-size:13px;color:var(--muted);margin-top:8px;line-height:1.35}
@@ -695,6 +696,7 @@ window.addEventListener("hashchange",()=>{
 
 /* ============ GABARITS ============ */
 const IC={
+  ticket:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 9h6M9 12h6M9 15h3"/></svg>`,
   refresh:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>`,
   back:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
   court:`<svg class="court" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M200 40 A60 60 0 0 0 200 160"/><path d="M200 10 A90 90 0 0 0 200 190" stroke-dasharray="8 7"/><line x1="200" y1="85" x2="200" y2="115" stroke-width="8"/><line x1="132" y1="96" x2="132" y2="104"/></svg>`,
@@ -862,8 +864,8 @@ function render(){
   try{ app.innerHTML=({home:pHome,classement:pClassement,buteurs:pButeurs,gardiens:pGardiens,club:()=>pClub(arg),general:pGeneral,journees:()=>pJournees(arg),duel:()=>pDuel(arg,arg2),equipes:pEquipes,une:()=>pUne(arg),projection:pProjection,notes:pNotes,coupe:()=>pCoupe(arg),concours:pConcours,arbitres:()=>pArbitres(arg)}[page]||pHome)(); }
   catch(err){ console.error(err);      // une page qui plante ne doit pas bloquer l'appli : message clair, les autres onglets restent utilisables
     app.innerHTML=`<header class="top">${IC.court}<div class="bar-top"><div class="t"><div class="page-title">Oups</div></div>${refreshBtn}</div></header><main><div class="error"><b>Cette page n'a pas pu s'afficher</b>Les autres onglets fonctionnent. Envoie une capture de cet écran à la personne qui gère l'appli.<br><small>${esc(String(err&&err.message||err))}</small></div></main>`; }
-  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees",concours:"home",arbitres:"general"}[page]||"home";
-  const tabs=[["home","Accueil",IC.home],...(D.cal.some(m=>m.res)?[["une","À la une",IC.news]]:[]),...(D.cal.length?[["journees","Calendrier",IC.cal]]:[]),[D.standings.length?"general":"classement","Classement",IC.trophy],["buteurs",G_("Joueurs","Joueuses"),IC.ball],["equipes","Équipes",IC.teams]];
+  const tab={journees:"journees",duel:"journees",general:"general",classement:"general",buteurs:"buteurs",gardiens:"buteurs",notes:"buteurs",equipes:"equipes",club:"equipes",une:"une",projection:"general",coupe:"journees",concours:"concours",arbitres:"general"}[page]||"home";
+  const tabs=[["home","Accueil",IC.home],...(D.cal.some(m=>m.res)?[["une","À la une",IC.news]]:[]),...(D.cal.length?[["journees","Calendrier",IC.cal]]:[]),[D.standings.length?"general":"classement","Classement",IC.trophy],["buteurs",G_("Joueurs","Joueuses"),IC.ball],["equipes","Équipes",IC.teams],...(ccUrl()?[["concours","Pronos",IC.ticket]]:[])];
   const dot=p=>p==="une"&&uneJs().some(uneNew)?'<i class="tb-dot"></i>':"";
   document.getElementById("tabbar").innerHTML=`<div class="in${tabs.length>5?" t6":""}">${tabs.map(([p,l,ic])=>`<button data-go="${p==="home"?"":p}" data-tab ${(p===tab||(tab==="general"&&p==="classement"))?'aria-current="page"':""}>${ic}${dot(p)}<span>${l}</span></button>`).join("")}</div>`;
   app.querySelectorAll(".chips").forEach(cs=>{const c=cs.querySelector('[aria-pressed="true"]'); if(c) cs.scrollLeft=c.offsetLeft-cs.clientWidth/2+c.clientWidth/2;});
@@ -2946,17 +2948,17 @@ function concoursCard(){
 function pConcours(){
   let h=pageHead("Concours");
   if(!ccUrl()) return h+`<main><div class="empty">Le concours n'est pas encore branché : il manque l'adresse du script Google dans config.js (voir le README).</div></main>`;
-  ccLoad(); const me=ccMe(); ui.cc=ui.cc||"parier";
+  ccLoad(); const me=ccMe(), vu=store.get(APP.id+"-cc-tuto"); ui.cc=ui.cc||(vu?"parier":"aide"); if(me&&!vu) store.set(APP.id+"-cc-tuto",1);
   h+=`<main>`;
   if(!me) return h+`<div class="card cc-in"><h3>Rejoindre le concours</h3><p>Choisis un nom (celui que verront les autres) et un code à 4 chiffres : il protège ton nom et sert à te reconnecter sur un autre téléphone.</p>
     <input id="cc-nom" maxlength="24" autocomplete="nickname" placeholder="Ton nom" value="${esc(ui.ccNom||"")}"><input id="cc-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Code à 4 chiffres" autocomplete="off">
-    ${CC.msg?`<p class="cc-err">${esc(CC.msg)}</p>`:""}<button class="cc-btn" data-cc-join ${CC.envoi?"disabled":""}>${CC.envoi?"Un instant…":"C'est parti"}</button></div>${ccRegles()}</main>`;
+    ${CC.msg?`<p class="cc-err">${esc(CC.msg)}</p>`:""}<button class="cc-btn" data-cc-join ${CC.envoi?"disabled":""}>${CC.envoi?"Un instant…":"C'est parti"}</button></div>${ccTuto()}${ccRegles(1)}</main>`;
   h+=`<div class="cc-me">Tu joues sous le nom <b>${esc(me.nom)}</b> <button class="cc-lien" data-cc-out>Changer</button></div>`;
-  h+=seg("cc",[["parier","Parier"],["classement","Classement"],["regles","Règles"]]);
+  h+=seg("cc",[["parier","Parier"],["classement","Classement"],["aide","Aide"]]);
   if(CC.err) h+=`<div class="empty">${esc(CC.err)}</div>`;
   else if(!CC.data) h+=`<div class="empty">Chargement du concours…</div>`;
   else if(ui.cc==="classement") h+=ccClassement();
-  else if(ui.cc==="regles") h+=ccRegles();
+  else if(ui.cc==="aide") h+=ccTuto()+ccRegles(1);
   else h+=ccParier();
   return h+stamp()+(CC.slip?`<div style="height:230px"></div>`:"")+`</main>`+ccBarre();
 }
@@ -3007,14 +3009,31 @@ function ccClassement(){
   return `<div class="list cc-cl">${S.map((s,i)=>`<div class="cc-r${ccMoi(s)?" moi":""}"><span class="cc-rk">${i+1}</span><span class="cc-nm"><b>${esc(s.nom)}</b><small>${s.n?`${s.g} ticket${s.g>1?"s":""} gagné${s.g>1?"s":""} sur ${s.n}${s.best?`, meilleur coup ${fmtC(s.best)}`:""}${last&&s.parJ[last]!=null?`, J${last} : ${fmtC(s.parJ[last])}`:""}`:"Pas encore de ticket joué"}</small></span><b class="cc-pt">${fmtC(s.pts)}</b></div>`).join("")}</div>
     ${noteTip("Points = mise × cote de chaque ticket gagné. Un ticket perdu ne rapporte rien. Les jetons non joués sont perdus. Seuls les tickets terminés comptent.")}`;
 }
-function ccRegles(){
-  return `<div class="card cc-rg"><h3>Comment ça marche</h3><ul>
+function ccTuto(){
+  const ex=(t,d)=>`<div class="cc-ex"><span class="cc-ext">${t}</span>${d}</div>`;
+  const pas=[
+    ["Choisis un pari","Sur l'écran <b>Parier</b>, chaque match de la journée affiche ses cotes. Touche une cote : elle part dans ton ticket, en bas de l'écran. Les autres paris (double chance, buts, handicap) sont sous « Autres paris », chacun avec son explication (bouton <b>i</b>)."],
+    ["Simple ou combiné","Valide tout de suite pour un <b>pari simple</b>, ou touche des cotes sur d'autres matchs pour un <b>combiné</b> : les cotes se multiplient, mais tout doit passer. Un seul pari par match dans un même ticket."],
+    ["Mise et validation","Règle ta mise avec <b>−</b> et <b>+</b> (1 jeton minimum), puis « Valider le ticket ». Tu as <b>10 jetons par journée</b> : fais autant de tickets que tu veux tant qu'il t'en reste."],
+    ["Suis tes tickets","Tes tickets s'affichent sous les matchs. Tu peux en annuler un tant que son premier match n'a pas commencé : les jetons te sont rendus."],
+    ["Grimpe au classement","Après les matchs, un ticket gagné rapporte <b>mise × cote</b> en points. L'onglet <b>Classement</b> additionne les points de tous les joueurs sur la saison."]];
+  return `<div class="card cc-tuto"><h3>Tutoriel : ton premier ticket</h3><ol>${pas.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
+    <h4>Exemples</h4>
+    ${ex("Simple","3 jetons sur une victoire de Rioz à 1,40 : si Rioz gagne, tu marques 3 × 1,40 = <b>4,20 points</b>. Sinon, 0.")}
+    ${ex("Combiné","2 jetons sur Rioz (1,40) <i>et</i> sur un nul dans un autre match (6,00) : cote 1,40 × 6,00 = 8,40. Si les deux passent, <b>16,80 points</b> ; si un seul rate, 0.")}
+    ${ex("Handicap","« Rioz −4,5 » : Rioz doit gagner de <b>5 buts ou plus</b>. « Adversaire +4,5 » : l'adversaire gagne, fait nul ou perd de 4 buts maximum.")}
+    ${ex("Total de buts","« Plus de 59,5 » : il faut <b>60 buts ou plus</b> en additionnant les deux équipes. « Moins de 59,5 » : 59 buts ou moins.")}
+    ${ex("Surprise","Tout miser (10 jetons) sur un outsider à 5,00 : 50 points s'il gagne. Risqué, mais ça peut faire remonter au classement !")}</div>`;
+}
+function ccRegles(plie){
+  const l=`<ul>
     <li><b>${ccCredits()} jetons par journée</b>, à jouer comme tu veux, en autant de tickets que tu veux (1 jeton minimum par ticket). Les jetons non joués sont perdus.</li>
     <li><b>Un ticket gagné rapporte mise × cote</b> en points. Un ticket perdu ne rapporte rien. Le classement additionne les points de toute la saison.</li>
     <li><b>Simple ou combiné</b> : un ticket peut contenir un seul pari, ou un pari sur plusieurs matchs. Dans un combiné, les cotes se multiplient, mais toutes les sélections doivent passer.</li>
     <li><b>Les paris</b> : résultat (victoire de l'un, nul, victoire de l'autre) ; double chance (deux résultats sur trois) ; total de buts (plus ou moins d'un nombre, les deux équipes additionnées) ; handicap (« Rioz −4,5 » : Rioz gagne de 5 buts ou plus ; « Maîche +4,5 » : Maîche gagne, fait nul ou perd de 4 buts maximum).</li>
     <li><b>Les cotes</b> viennent du modèle de l'appli, sans marge de bookmaker : plus un résultat est improbable, plus il rapporte. Tout miser sur une surprise est permis !</li>
-    <li>Un ticket peut être annulé jusqu'au premier coup d'envoi de ses matchs. Les tickets des autres deviennent visibles une fois leurs matchs commencés.</li></ul></div>`;
+    <li>Un ticket peut être annulé jusqu'au premier coup d'envoi de ses matchs. Les tickets des autres deviennent visibles une fois leurs matchs commencés.</li></ul>`;
+  return plie?`<details class="card cc-rg"><summary><b>Toutes les règles</b></summary>${l}</details>`:`<div class="card cc-rg"><h3>Comment ça marche</h3>${l}</div>`;
 }
 async function ccClick(t){
   const sel=t.closest("[data-cc-sel]"), mi=t.closest("[data-cc-mise]");
