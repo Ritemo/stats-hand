@@ -1,9 +1,9 @@
 /* Concours de pronostics des applis Stats Hand (garçons « hon », filles « n3f »).
    Script Google Apps Script autonome, publié en « application Web » : les applis lui envoient les paris et relisent la liste.
-   Tout est rangé dans le classeur rattaché (onglets Joueurs et Paris, créés tout seuls).
+   Tout est rangé dans le classeur « Concours pronos Stats Hand » (onglets Joueurs et Tickets, créés tout seuls).
    Le calcul des points se fait dans les applis, à partir des résultats du championnat : ici, on ne fait que stocker. */
 
-const CREDITS = 5;                         // crédits par joueur et par journée
+const CREDITS = 10;                        // jetons par joueur et par journée
 const APPS = ["hon", "n3f"];          // identifiants des deux applis (config.js : id)
 
 function classeur_() {
@@ -20,7 +20,7 @@ function classeur_() {
   };
   return {
     joueurs: onglet("Joueurs", ["App", "Nom", "Code (empreinte)", "Inscrit le"]),
-    paris: onglet("Paris", ["Id", "App", "Nom", "Journée", "Match", "Marché", "Choix", "Ligne", "Cote", "Mise", "Coup d'envoi", "Posé le", "Annulé le"]),
+    tickets: onglet("Tickets", ["Id", "App", "Nom", "Journée", "Sélections", "Cote", "Mise", "Coup d'envoi", "Posé le", "Annulé le"]),
   };
 }
 
@@ -34,11 +34,11 @@ function doGet(e) {
   if (APPS.indexOf(app) < 0) return json_({ ok: false, erreur: "appli inconnue" });
   const c = classeur_();
   const joueurs = lignes_(c.joueurs).filter(r => r[0] === app).map(r => String(r[1]));
-  const paris = lignes_(c.paris).filter(r => r[1] === app && !r[12]).map(r => ({
-    id: String(r[0]), nom: String(r[2]), j: +r[3], match: String(r[4]), marche: String(r[5]), choix: String(r[6]),
-    ligne: r[7] === "" ? null : +r[7], cote: +r[8], mise: +r[9], ko: +r[10], pose: +new Date(r[11]),
-  }));
-  return json_({ ok: true, credits: CREDITS, joueurs, paris, maintenant: Date.now() });
+  const tickets = lignes_(c.tickets).filter(r => r[1] === app && !r[9]).map(r => {
+    let sel = []; try { sel = JSON.parse(r[4]); } catch (err) {}
+    return { id: String(r[0]), nom: String(r[2]), j: +r[3], sel, cote: +r[5], mise: +r[6], ko: +r[7], pose: +new Date(r[8]) };
+  });
+  return json_({ ok: true, credits: CREDITS, joueurs, tickets, maintenant: Date.now() });
 }
 
 /* Écriture : inscription, pari, annulation. Le code (4 chiffres) protège le nom de chaque joueur. */
@@ -57,27 +57,31 @@ function doPost(e) {
     if (q.action === "inscrire") return json_({ ok: true, nom: vrai });
 
     const now = Date.now();
-    if (q.action === "parier") {
-      const mise = Math.round(+q.mise), cote = +q.cote, j = Math.round(+q.j), ko = +q.ko;
-      if (!(mise >= 1) || !(cote >= 1.01 && cote <= 50) || !(j >= 1) || !q.match || !q.marche || !q.choix) return json_({ ok: false, erreur: "Pari incomplet." });
-      if (!(ko > now)) return json_({ ok: false, erreur: "Le match a commencé : les paris sont fermés." });
-      const deja = lignes_(c.paris).filter(r => r[1] === app && String(r[2]).toLowerCase() === vrai.toLowerCase() && +r[3] === j && !r[12]).reduce((s, r) => s + (+r[9]), 0);
-      if (deja + mise > CREDITS) return json_({ ok: false, erreur: `Plus que ${CREDITS - deja} crédit(s) sur cette journée.` });
-      const id = Utilities.getUuid().slice(0, 8);
-      c.paris.appendRow([id, app, vrai, j, String(q.match), String(q.marche), String(q.choix), q.ligne == null ? "" : +q.ligne, cote, mise, ko, new Date(now), ""]);
+    if (q.action === "parier") {          // un ticket : une sélection (simple) ou plusieurs (combiné, toutes doivent passer)
+      const mise = Math.round(+q.mise), j = Math.round(+q.j), sel = Array.isArray(q.sel) ? q.sel.slice(0, 8) : [];
+      const ok = sel.length && sel.every(x => x && x.match && x.marche && x.choix && +x.cote >= 1.01 && +x.cote <= 50 && +x.ko > 0);
+      if (!(mise >= 1) || !(j >= 1) || !ok) return json_({ ok: false, erreur: "Ticket incomplet." });
+      if (new Set(sel.map(x => x.match)).size < sel.length) return json_({ ok: false, erreur: "Un seul pari par match dans un combiné." });
+      const ko = Math.min(...sel.map(x => +x.ko));
+      if (!(ko > now)) return json_({ ok: false, erreur: "Un des matchs a commencé : les paris sont fermés." });
+      const deja = lignes_(c.tickets).filter(r => r[1] === app && String(r[2]).toLowerCase() === vrai.toLowerCase() && +r[3] === j && !r[9]).reduce((s, r) => s + (+r[6]), 0);
+      if (deja + mise > CREDITS) return json_({ ok: false, erreur: `Plus que ${CREDITS - deja} jeton(s) sur cette journée.` });
+      const propre = sel.map(x => ({ match: String(x.match), marche: String(x.marche), choix: String(x.choix), ligne: x.ligne == null ? null : +x.ligne, cote: +(+x.cote).toFixed(2), ko: +x.ko }));
+      const cote = +propre.reduce((p, x) => p * x.cote, 1).toFixed(2), id = Utilities.getUuid().slice(0, 8);
+      c.tickets.appendRow([id, app, vrai, j, JSON.stringify(propre), cote, mise, ko, new Date(now), ""]);
       return json_({ ok: true, id });
     }
     if (q.action === "annuler") {
-      const v = c.paris.getDataRange().getValues();
+      const v = c.tickets.getDataRange().getValues();
       for (let i = 1; i < v.length; i++) {
         const r = v[i];
-        if (String(r[0]) === String(q.id) && r[1] === app && String(r[2]).toLowerCase() === vrai.toLowerCase() && !r[12]) {
-          if (!(+r[10] > now)) return json_({ ok: false, erreur: "Le match a commencé : ce pari ne peut plus être annulé." });
-          c.paris.getRange(i + 1, 13).setValue(new Date(now));
+        if (String(r[0]) === String(q.id) && r[1] === app && String(r[2]).toLowerCase() === vrai.toLowerCase() && !r[9]) {
+          if (!(+r[7] > now)) return json_({ ok: false, erreur: "Le match a commencé : ce ticket ne peut plus être annulé." });
+          c.tickets.getRange(i + 1, 10).setValue(new Date(now));
           return json_({ ok: true });
         }
       }
-      return json_({ ok: false, erreur: "Pari introuvable." });
+      return json_({ ok: false, erreur: "Ticket introuvable." });
     }
     return json_({ ok: false, erreur: "Action inconnue." });
   } catch (err) {
