@@ -748,7 +748,7 @@ function pEquipes(){
     ${noteTip(`Touchez un club pour voir son classement, son calendrier, ses records et ses ${G_("joueurs","joueuses")}.`)}${stamp()}</main>`;
 }
 const viewSeg=(opts,cur)=>`<div class="seg" role="group">${opts.map(([p,l])=>`<button data-go="${p}" data-rep aria-pressed="${p===cur}">${l}</button>`).join("")}</div>`;
-const SEG_CLASS=[["general","Classement"],["classement","Stats des clubs"],["arbitres","Arbitres"]], SEG_JOUEURS=[["buteurs",G_("Buteurs","Buteuses")],["gardiens",G_("Gardiens","Gardiennes")],["notes","Notes"]];
+const SEG_CLASS=[["general","Classement"],["classement","Stats"],["arbitres","Arbitres"]], SEG_JOUEURS=[["buteurs",G_("Buteurs","Buteuses")],["gardiens",G_("Gardiens","Gardiennes")],["notes","Notes"]];
 const METRICS={
   marques:{l:"Attaque",get:c=>c.marques,desc:true,show:c=>c.marques,sub:c=>`${c.marques} buts marqués`},
   encaisses:{l:"Défense",get:c=>c.encaisses,desc:false,show:c=>c.encaisses,sub:c=>`${c.encaisses} buts encaissés`},
